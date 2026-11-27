@@ -1,0 +1,8 @@
+TARRACO - LEGIONARIO / ZX Spectrum 48K
+Bitmap monocromo 64 x 192, blanco sobre negro. Sin indicadores.
+BIN: 1536 bytes lineales, 8 bytes por fila, MSB izquierda.
+SCR: 6912 bytes, panel en x=192, atributos INK 7 PAPER 0.
+TAP: bloque CODE a 16384; cargar con LOAD "" SCREEN$ o LOAD "" CODE.
+PNG: 1 bit; VISTA_4X: ampliacion sin suavizado.
+Se ha eliminado el hueco central mediante reescalado de las dos ilustraciones originales.
+Sin prueba en emulador.

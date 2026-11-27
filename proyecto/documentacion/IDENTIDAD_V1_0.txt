@@ -1,0 +1,6 @@
+TAP y SNA recompilados desde las fuentes de la edición 1.0 y comparados byte a byte con V0.7.7. Ambos idénticos. Cargador: 13 bloques verificados. PNG oficiales idénticos a los originales entregados.
+
+3660c888812095b1986d93acf59f28ff61b3fb633b6083830079ef670f2c7fc8  TARRACO_128_V1_0.tap
+e6d2e5833678580cc381c04f903f35200c986fb11f00bb48ca95f7ec84687fb6  TARRACO_128_V1_0.sna
+48fbb9e8332ab3efa7c3d07c6c23140ae7ff54a4ee0f5333398e09e86d956417  arte_oficial/TARRACO_CARATULA_OFICIAL_ZX128K_ULTRA_HD.png
+e242f0a3dd9da1d9ff25ba121d03be8e1d5ce93744a742ae08dfbbc6c5277036  arte_oficial/TARRACO_SOL_INVICTUS_SHEET_INDUSTRIAL_ULTRA_HD.png

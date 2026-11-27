@@ -1,0 +1,10 @@
+TARRACO 128K — V1.0 | Tony C. Ware © 2026
+PASADO MILENARIO. GUERRA DEL FUTURO.
+
+JUGAR: TARRACO_128_V1_0.tap — ZX Spectrum 128K en Fuse.
+Q/A/O/P, SPACE o Kempston. 1/2/3 ajustan velocidad del scroll.
+Pulsar fuego tras la carga y en título.
+
+Consultar README.md y documentacion/TARRACO_V1_0_MANUAL_ATLAS.pdf.
+Edición definitiva basada en V0.7.7 aprobada; identidad binaria verificada.
+SNA incluido únicamente para pruebas técnicas. No usarlo como distribución principal.

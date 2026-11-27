@@ -1,0 +1,3 @@
+TARRACO - NODRIZA ALIENIGENA
+Tony C. Ware
+128x80, 16 bytes por fila, 80 filas, MSB izquierda. Figura de 108x80 centrada para preservar proporciones. Bitmap 1280 bytes, mascara 1280 bytes. Composicion: (fondo AND mascara) OR bitmap. mask_bitmap.bin: pares mascara, bitmap por byte. SCR: x=32, y=32. INK 7 PAPER 0. Para juego con PAPER blanco invertir la convencion de dibujo segun motor. Mascara automatica: revisar sobre escenario. No probado en emulador.

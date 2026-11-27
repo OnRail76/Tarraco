@@ -1,0 +1,7 @@
+TARRACO VICTRIX - Intermision ZX Spectrum 48K
+SCR: 6912 bytes, cargar en $4000. INK normal, PAPER negro, sin FLASH.
+TAP: desde BASIC ejecutar LOAD "" SCREEN$
+Bloque: 5130 bytes, x=8, y=16, ancho=30 bytes, alto=152 pixeles. Primero bitmap lineal por filas, luego atributos lineales. Limpiar pantalla antes de dibujar.
+RLE: 2192 bytes, descomprime a 6912. Control 0..127: copiar control+1 bytes; 129..255: repetir siguiente byte 257-control veces. 128 no utilizado. Terminar al producir 6912 bytes.
+Recomendacion: mostrar 150 HALT a 50 Hz, conservar puntos y vidas, reiniciar ciclo. Jingle opcional desde el motor. No incluye codigo de juego ni audio.
+Verificado formato y RLE por software, no probado en emulador.

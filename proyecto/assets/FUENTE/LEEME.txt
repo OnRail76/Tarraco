@@ -1,0 +1,2 @@
+TARRACO — fuente romana 8x8
+118 glifos, 944 bytes. ASCII 32–126, extensiones consecutivas desde 127 según MAPA_UTF8.json. Minúsculas representadas como capitales. Cada glifo: 8 bytes, filas de arriba abajo, bit 7 a la izquierda. Dirección = base + (código-32)*8. Para ASCII puede usarse fuente personalizada BASIC con CHARS (23606) apuntando a base-256; extensiones requieren rutina propia. PNG monocromo y RGBA con fondo transparente. ASM para ensambladores compatibles con DB y hexadecimal $. Sin prueba en emulador.

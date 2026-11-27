@@ -1,0 +1,2 @@
+TARRACO - sprites ZX48K
+Filas lineales, MSB izquierda. Mascara 1 conserva fondo, 0 sustituye. Dibujar (fondo AND mascara) OR bitmap. Banco intercalado: mascara, bitmap por byte. Coordenadas X alineadas a 8 para uso directo; desplazamiento libre requiere rutina de desplazamiento. Explosiones transparentes aditivas. No probado en emulador.

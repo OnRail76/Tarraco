@@ -1,0 +1,4 @@
+TARRACO - pantalla de titulo ZX Spectrum 48K
+256x192, 6912 bytes. Bitmap 6144 bytes en orden VRAM + 768 atributos. PAPER 0, BRIGHT 0. Cargar en 16384 ($4000). Desde BASIC: LOAD "" SCREEN$ con un fichero TAP compatible, o integrar el SCR directamente en el motor. La pantalla es estatica; PULSA FUEGO no implementa por si mismo la lectura de controles. No probada en emulador.
+
+V2: credito inferior en fuente Tarraco 8x8.

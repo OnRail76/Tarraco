@@ -1,0 +1,1 @@
+TARRACO HUD LEGIONARIO V2 — 64x192, 1 bit. BIN sin compresión, 8 bytes por fila, MSB izquierda. SCR con HUD a x=192. Áreas propuestas para datos: x local 8..55, y 56..71 (puntos), y 96..103 (vidas). Coordenadas globales sumar 192 a x. No probado en emulador.
