@@ -1,0 +1,53 @@
+name: Publicar TARRACO V1.0.1
+on:
+  push:
+    branches: ['release/v1.0.1']
+    paths: ['.github/workflows/publicar-v101.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compilar y comprobar el TAP aprobado
+        run: |
+          python -m pip install pillow numpy scipy
+          cd proyecto
+          python new_enemies.py
+          python build.py
+          python make_tap.py
+          echo '29a5610d191d0888e870406d2bd96b778684fb902d2b7373b6e4b1624c72a66b  TARRACO_128_V101.tap' | sha256sum -c -
+          python test128.py
+          python test_boss076.py
+          python test_contraste101.py
+      - name: Actualizar documentación y preparar archivos
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('README.md')
+          t=p.read_text()
+          t=t.replace('· V1.0\n','· V1.0.1\n',1).replace('proyecto/TARRACO_128_V1_0.tap','proyecto/TARRACO_128_V101.tap').replace('3660c888812095b1986d93acf59f28ff61b3fb633b6083830079ef670f2c7fc8','29a5610d191d0888e870406d2bd96b778684fb902d2b7373b6e4b1624c72a66b')
+          t=t.replace('La V1.0 conserva el TAP aprobado byte a byte.','La V1.0.1 es la edición oficial vigente: contornos negros reforzados sin perder píxeles blancos y zona vulnerable central de 6 × 6 en SOL-INVICTUS. El manual y las capturas V1.0 se conservan como documentación histórica.')
+          p.write_text(t)
+          p=Path('proyecto/README.md')
+          p.write_text('# TARRACO V1.0.1 — Contraste\n\nCompilación: `python new_enemies.py && python build.py && python make_tap.py` (Pillow, NumPy, SciPy).\n\nPruebas: `python test128.py`, `python test_boss076.py`, `python test_contraste101.py`.\n\nTAP vigente: TARRACO_128_V101.tap. La V1.0 y su documentación siguen disponibles en la Release anterior.\n')
+          PY
+          cd proyecto
+          sha256sum TARRACO_128_V101.tap > SHA256_V101.txt
+          cd ..
+          git add README.md proyecto
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'TARRACO V1.0.1: binarios verificados y documentación'
+          git push origin HEAD:main
+      - name: Publicar Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.1 proyecto/TARRACO_128_V101.tap proyecto/SHA256_V101.txt --target "$(git rev-parse HEAD)" --title 'TARRACO V1.0.1 — CONTRASTE' --notes 'Edición oficial aprobada: contornos negros reforzados sin perder blanco y hitbox central 6 × 6 del SOL-INVICTUS. Se conserva la V1.0 histórica.' --latest
