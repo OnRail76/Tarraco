@@ -2,7 +2,7 @@ from pathlib import Path
 import json,struct,random
 P=Path(__file__).parent
 src=(P/'test_cpu.py').read_text();src=src[:src.index('cpu=CPU();')]
-src=src.replace("M=bytearray(65536);M[0x4000:]=(P/'TARRACO_V061.sna').read_bytes()[27:]",'''snap=(P/'TARRACO_128_V1_0.sna').read_bytes(); banks={}
+src=src.replace("M=bytearray(65536);M[0x4000:]=(P/'TARRACO_V061.sna').read_bytes()[27:]",'''snap=(P/'TARRACO_128_V101.sna').read_bytes(); banks={}
 for i,n in enumerate((5,2,0)):banks[n]=bytearray(snap[27+i*16384:27+(i+1)*16384])
 for i,n in enumerate((1,3,4,6,7)):banks[n]=bytearray(snap[49183+i*16384:49183+(i+1)*16384])
 class Mem:

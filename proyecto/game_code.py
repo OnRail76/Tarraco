@@ -79,8 +79,10 @@ for i,xx in enumerate((16,56,96,136)):
  end='hit_end'+str(i); body='body'+str(i)
  lda('live_mask');emit(0xe6,1<<i);jz(end)
  lda('shot_active');emit(0xb7);op(0xca,body);lda('etype'+str(i));emit(0xfe,2,0x0e,19);jr(0x20,'hit_width'+str(i));emit(0x0e,27);lab('hit_width'+str(i));lda('ex'+str(i));emit(0x47);call('shot_hits_x');op(0xd2,body);lda('ey'+str(i));emit(0x47);lda('shot_y');emit(0xc6,5,0x90,0xfe,21);op(0xd2,body);set8('shot_active',0);lda('hp'+str(i));emit(0x3d);sta('hp'+str(i));jr(0x28,'enemy_destroyed'+str(i));call('sfx_hit');jp(end);lab('enemy_destroyed'+str(i));lda('live_mask');emit(0xe6,255^(1<<i));sta('live_mask');set8('shot_active',0);call('add_score');call('sfx_explode');lda('ex'+str(i));sta('explosion_x');lda('ey'+str(i));sta('explosion_y');call('start_explosion');lda('etype'+str(i));emit(0xfe,3);jr(0x28,'award'+str(i));lda('live_mask');emit(0xb7);op(0xc2,end);lda('wave_y');emit(0xfe,30);op(0xda,end);lab('award'+str(i));lda('boss_mode');emit(0xb7);op(0xc2,end);lda('power_active');emit(0xb7);op(0xc2,end);set8('power_active',1);lda('ex'+str(i));sta('power_x');lda('ey'+str(i));sta('power_y');jp(end)
- lab(body);lda('etype'+str(i));emit(0xfe,3);op(0xd2,end);lda('invuln');emit(0xb7);jnz(end);lda('grace');emit(0xb7);jnz(end);lda('ex'+str(i));emit(0x47);lda('x');emit(0xc6,20,0x90,0xfe,44);op(0xd2,end);lda('ey'+str(i));emit(0x47);lda('y');emit(0xc6,20,0x90,0xfe,36);op(0xd2,end);call('lose_life');lab(end)
+ lab(body);lda('etype'+str(i));emit(0xfe,3);op(0xd2,end);emit(0xfe,2,0x0e,21);jr(0x20,'body_width'+str(i));emit(0x0e,29);lab('body_width'+str(i));lda('ex'+str(i));emit(0x47);lda('ey'+str(i));emit(0x57);call('body_hit_center');lab(end)
 lab('collision_done');emit(0xc9)
+# SOL centre: inclusive x+9..14 / y+9..14; overlap against actual 16/24px enemy footprint.
+lab('body_hit_center');lda('x');emit(0xc6,14,0x90,0xb9,0xd0);lda('y');emit(0xc6,14,0x92,0xb9,0xd0);jp('lose_life')
 # Carry if at least one actual shot lane overlaps the enemy's width.
 lab('shot_hits_x');lda('weapon');emit(0xb7);jr(0x28,'shot_middle');lda('shot_x');emit(0xc6,5,0x90,0xb9,0xd8);lda('shot_x');emit(0xc6,21,0x90,0xb9,0xd8);lda('weapon');emit(0xfe,2);jr(0x28,'shot_middle');emit(0xb7,0xc9);lab('shot_middle');lda('shot_x');emit(0xc6,13,0x90,0xb9,0xc9)
 lab('add_score');set8('hud_dirty',1);ldhl('score');op(0x11,3);emit(0x19,0x06,4);lab('score_carry');emit(0x34,0x7e,0xfe,10,0xd8,0x36,0,0x2b);jr(0x10,'score_carry');emit(0xc9)
@@ -134,4 +136,14 @@ def packbits(data):
  return bytes(out)+b'\x80'
 labels['title_data']=0x7200;lower_data=packbits((P/'assets/TITULO/TARRACO_TITULO.scr').read_bytes());assert len(lower_data)<=0xe00
 labels['victory_data']=0xf500;victory_blob=(P/'assets/VICTRIX/VICTRIX_RLE.bin').read_bytes()+b'\x80'
-labels['boss_data']=0xeb00;boss_blob=(P/'assets/NODRIZA/mask_bitmap.bin').read_bytes();assert len(boss_blob)==2560
+labels['boss_data']=0xeb00
+# Rebuild from immutable V1.0 data, never repeatedly dilate the output.
+import numpy as np
+from scipy.ndimage import binary_dilation
+boss_path=P/'assets/NODRIZA'; raw=np.frombuffer((boss_path/'mask_bitmap_original.bin').read_bytes(),dtype=np.uint8).reshape(80,16,2)
+solid=~np.unpackbits(raw[:,:,0],axis=1).astype(bool); white=np.unpackbits(raw[:,:,1],axis=1).astype(bool)
+solid=binary_dilation(solid,structure=np.ones((3,3),bool)); m=np.packbits(~solid,axis=1); pix=np.packbits(white,axis=1)
+boss_blob=np.stack([m,pix],axis=-1).tobytes();assert len(boss_blob)==2560
+(boss_path/'mask_bitmap.bin').write_bytes(boss_blob);(boss_path/'mask.bin').write_bytes(m.tobytes());(boss_path/'bitmap.bin').write_bytes(pix.tobytes())
+art=np.zeros((80,128,4),np.uint8);art[:,:,:3]=white[:,:,None]*255;art[:,:,3]=solid*255
+Image.fromarray(art).save(boss_path/'sprite_rgba.png')

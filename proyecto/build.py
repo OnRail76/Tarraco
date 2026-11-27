@@ -112,7 +112,7 @@ d.line((8,19,9,19),fill=0);d.line((14,19,15,19),fill=0)
 # True silhouette mask: dilate original solid shape by one pixel; preserve cockpit black.
 mask=Image.new('L',(24,24));md=ImageDraw.Draw(mask)
 md.polygon([(11,1),(12,1),(14,5),(15,10),(17,13),(22,18),(22,20),(18,19),(16,17),(16,22),(13,22),(12,19),(11,19),(10,22),(7,22),(7,17),(5,19),(1,20),(1,18),(6,13),(8,10),(9,5)],fill=255)
-mask=mask.filter(ImageFilter.MaxFilter(3))
+mask=mask.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MaxFilter(3))
 lab('sprite_data')
 for shift in range(8):
  lab('sprite_phase'+str(shift))
@@ -218,7 +218,7 @@ banks[7][music_org-0xc000:music_org-0xc000+len(music_b)]=music_b
 hdr=bytearray(27);hdr[23:25]=pack(0xbff0);hdr[25]=1
 snap=hdr+banks[5]+banks[2]+banks[0]+pack(org)+bytes([0x10,0])+b''.join(banks[i] for i in (1,3,4,6,7))
 assert len(snap)==131103
-(P/'TARRACO_128_V1_0.sna').write_bytes(snap);(P/'fixed.bin').write_bytes(b);(P/'lower.bin').write_bytes(lower_data)
+(P/'TARRACO_128_V101.sna').write_bytes(snap);(P/'fixed.bin').write_bytes(b);(P/'lower.bin').write_bytes(lower_data)
 import json
 (P/'symbols.json').write_text(json.dumps(labels,indent=2))
 print('fixed',len(b),hex(org+len(b)),'title music',len(music_b),hex(music_org),'lower',len(lower_data),'SNA',len(snap))

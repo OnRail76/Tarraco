@@ -33,6 +33,10 @@ p=np.asarray(im,dtype=bool);tur=[]
 for i in range(4):
  q=np.rot90(p,-i);tur.append(rgba(q))
 frames.append(tur)
+for family in frames:
+ for art in family:
+  # Only grow the opaque black region: original white pixels and black interior remain untouched.
+  art[:,:,3]=binary_dilation(art[:,:,3]>0,structure=np.ones((3,3),bool))*255
 blob=bytearray();ptr=[];preview=Image.new('RGB',(192,112),'#444444')
 for t,name in enumerate(('orbis','falx','titan','bastion')):
  fs=frames[t]; offsets=[]
