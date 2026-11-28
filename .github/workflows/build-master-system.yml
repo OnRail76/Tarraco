@@ -16,8 +16,7 @@ permissions:
 
 jobs:
   build-sms:
-    # devkitSMS's distributed libraries use the pre-SDCC-4.5 Z80 ABI.
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,6 +29,8 @@ jobs:
           python -m pip install pillow numpy scipy
       - name: Get devkitSMS runtime
         run: git clone --depth 1 https://github.com/sverx/devkitSMS.git devkitSMS
+      - name: Build devkitSMS library for installed SDCC
+        run: make -C devkitSMS/SMSlib/src clean all
       - name: Build ROM
         run: make -C master-system DEVKITSMS=../devkitSMS
       - uses: actions/upload-artifact@v4
