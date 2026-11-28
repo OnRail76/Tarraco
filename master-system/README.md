@@ -24,5 +24,5 @@ Los recursos originales conservan sus créditos y licencias. El código fuente d
 
 ## Controles
 
-Cruceta: mover · 1: disparar · 2: activar potencia especial · START: comenzar/pausar.
+Cruceta: mover · 1: comenzar y disparar · 2: activar el arma múltiple.
 
