@@ -30,7 +30,7 @@ jobs:
       - name: Get devkitSMS runtime
         run: git clone --depth 1 https://github.com/sverx/devkitSMS.git devkitSMS
       - name: Build devkitSMS library for installed SDCC
-        run: make -C devkitSMS/SMSlib/src clean all
+        run: make -C devkitSMS/SMSlib/src clean ALL
       - name: Build ROM
         run: make -C master-system DEVKITSMS=../devkitSMS
       - uses: actions/upload-artifact@v4
