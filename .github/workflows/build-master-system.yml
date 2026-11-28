@@ -16,7 +16,8 @@ permissions:
 
 jobs:
   build-sms:
-    runs-on: ubuntu-latest
+    # devkitSMS's distributed libraries use the pre-SDCC-4.5 Z80 ABI.
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
