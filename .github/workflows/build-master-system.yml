@@ -1,0 +1,37 @@
+name: Build TARRACO Master System
+
+on:
+  push:
+    paths:
+      - 'master-system/**'
+      - '.github/workflows/build-master-system.yml'
+  pull_request:
+    paths:
+      - 'master-system/**'
+      - '.github/workflows/build-master-system.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-sms:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sdcc
+          python -m pip install pillow numpy scipy
+      - name: Get devkitSMS runtime
+        run: git clone --depth 1 https://github.com/sverx/devkitSMS.git ../devkitSMS
+      - name: Build ROM
+        run: make -C master-system DEVKITSMS=../devkitSMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TARRACO-Master-System
+          path: master-system/build/TARRACO_MS.sms
