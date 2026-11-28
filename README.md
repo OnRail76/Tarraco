@@ -60,3 +60,7 @@ La muestra WAV es una aproximación de los registros AY, no una grabación de Fu
 La licencia MIT preexistente del repositorio se conserva sin modificaciones. Créditos creativos del juego: Tony C. Ware.
 
 **TARRACO VICTRIX.**
+
+## Edición Sega Master System
+
+Conversión independiente en curso, con motor VDP de Sega y arte adaptado a color: [fuentes y compilación](master-system/README.md).
