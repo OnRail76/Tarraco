@@ -3,7 +3,7 @@
 #include "ms_assets.h"
 
 #define ENEMIES 4
-#define SHOT_MAX 5
+#define SHOT_MAX 10
 #define FIELD_TOP 18
 #define FIELD_BOTTOM 166
 #define HUD_LINE 16
@@ -15,9 +15,11 @@ typedef struct { uint8_t x, y, active; } Shot;
 
 static Enemy enemies[ENEMIES];
 static Shot shots[SHOT_MAX], hostile[SHOT_MAX];
-static uint8_t px = 116, py = 142, pshot, lives = 3, weapon, invuln;
+static uint8_t px = 116, py = 142, lives = 3, weapon, invuln;
+static uint8_t fire_cooldown, special_cooldown, special_pressed;
 static uint16_t score;
 static uint8_t scroll_px, wave_clock, wave_no, frame_no;
+static uint8_t music_clock, music_step;
 static uint16_t world_row;
 static uint8_t boss_active, boss_hp, boss_x, boss_y, boss_clock, title_cheat;
 static volatile uint8_t play_scroll;
@@ -34,17 +36,33 @@ static void sound_effect(uint8_t pitch, uint8_t volume) {
     PSG_PORT = 0x90 | (volume & 0x0f);
 }
 
+static void psg_tone(uint8_t channel, uint16_t period, uint8_t attenuation) {
+    PSG_PORT = 0x80 | ((channel & 3) << 5) | (period & 0x0f);
+    PSG_PORT = (period >> 4) & 0x3f;
+    PSG_PORT = 0x90 | ((channel & 3) << 5) | (attenuation & 0x0f);
+}
+
+static void music_reset(void) {
+    music_clock = 0;
+    music_step = 0;
+}
+
 static void music_tick(void) {
-    static const uint16_t notes[16] = {
-        0x2c0,0x23c,0x1fc,0x1be,0x17e,0x15e,0x13e,0x11e,
-        0x0fe,0x11e,0x13e,0x17e,0x1be,0x1fc,0x23c,0x2c0
+    /* Short, repeating arcade theme: lead, harmony and a measured bass pulse. */
+    static const uint16_t lead[32] = {
+        214,254,285,340,285,254,214,190,
+        214,254,285,340,381,340,285,254,
+        190,214,254,285,340,285,254,214,
+        190,214,254,285,340,381,340,285
     };
-    uint16_t note;
-    if ((frame_no & 15) != 0) return;
-    note = notes[(frame_no >> 4) & 15];
-    PSG_PORT = 0x80 | (note & 0x0f);
-    PSG_PORT = (note >> 4) & 0x3f;
-    PSG_PORT = 0x90 | 0x0a;
+    static const uint16_t bass[8] = {856,856,680,680,762,762,571,571};
+    static const uint16_t harmony[4] = {340,285,254,214};
+    if (++music_clock < 7) return;
+    music_clock = 0;
+    psg_tone(0, lead[music_step], 5);
+    psg_tone(2, harmony[(music_step >> 2) & 3], 10);
+    if ((music_step & 3) == 0) psg_tone(1, bass[(music_step >> 2) & 7], 8);
+    music_step = (music_step + 1) & 31;
 }
 
 static uint8_t clamp8(int16_t n, uint8_t lo, uint8_t hi) {
@@ -64,8 +82,12 @@ static void load_map(void) {
     SMS_loadTiles(sprite_tiles, SPRITE_TILE_BASE, sizeof(sprite_tiles));
     for (row = 0; row < 32; ++row) {
         SMS_setNextTileatXY(0, row);
-        for (col = 0; col < BG_MAP_COLS; ++col)
-            SMS_setTile((uint16_t)(0x0800 | bg_map[(uint16_t)row * BG_MAP_COLS + col]));
+        for (col = 0; col < BG_MAP_COLS; ++col) {
+            uint8_t packed = bg_map[(uint16_t)row * BG_MAP_COLS + col];
+            uint16_t tile = (uint16_t)(BG_TILE_BASE | (packed & 0x7f));
+            if (packed & 0x80) tile |= 0x0800;
+            SMS_setTile(tile);
+        }
     }
 }
 
@@ -75,8 +97,12 @@ static void update_map_row(void) {
     uint8_t col;
     if (logical >= BG_MAP_ROWS) logical = 0;
     SMS_setNextTileatXY(0, physical);
-    for (col = 0; col < BG_MAP_COLS; ++col)
-        SMS_setTile((uint16_t)(0x0800 | bg_map[logical * BG_MAP_COLS + col]));
+    for (col = 0; col < BG_MAP_COLS; ++col) {
+        uint8_t packed = bg_map[logical * BG_MAP_COLS + col];
+        uint16_t tile = (uint16_t)(BG_TILE_BASE | (packed & 0x7f));
+        if (packed & 0x80) tile |= 0x0800;
+        SMS_setTile(tile);
+    }
 }
 
 static void ui(void) {
@@ -118,8 +144,10 @@ static void title_screen(void) {
     SMS_printatXY(5, 23, "TARRACO VICTRIX");
     SMS_displayOn();
     title_cheat = 0;
+    music_reset();
     while (!(SMS_getKeysPressed() & PORT_A_KEY_1)) {
         SMS_waitForVBlank();
+        music_tick();
         if (SMS_getKeysPressed() & PORT_A_KEY_DOWN) {
             if (title_cheat < 2) ++title_cheat;
         }
@@ -130,10 +158,12 @@ static void title_screen(void) {
 static void start_game(void) {
     px = 116; py = 142; score = 0; lives = 3; weapon = 0;
     scroll_px = 0; world_row = 0; wave_clock = 40; wave_no = 0;
+    fire_cooldown = 0; special_cooldown = 0; special_pressed = 0;
+    music_reset();
     boss_active = 0; boss_hp = 0; boss_clock = 0; frame_no = 0;
     clear_entities();
     SMS_displayOff();
-    SMS_VRAMmemsetW(0x7800, 0, 32 * 32 * 2);
+    SMS_VRAMmemsetW(0x7800, 0, 32 * 32);
     SMS_autoSetUpTextRenderer();
     load_map();
     set_palette();
@@ -148,12 +178,13 @@ static void start_game(void) {
 }
 
 static void fire_player(void) {
-    uint8_t i, count = weapon ? 3 : 1;
+    uint8_t i, count = weapon ? 3 : 1, shot_no = 0;
     for (i = 0; i < SHOT_MAX && count; ++i) {
         if (!shots[i].active) {
             shots[i].active = 1;
-            shots[i].x = (uint8_t)(px + (count == 3 ? ((i & 1) ? 9 : 2) : 10));
+            shots[i].x = (uint8_t)(px + (weapon ? (2 + shot_no * 8) : 10));
             shots[i].y = py;
+            ++shot_no;
             --count;
         }
     }
@@ -297,10 +328,13 @@ void main(void) {
             SMS_waitForVBlank();
             keys = SMS_getKeysStatus();
             if (keys & PORT_A_KEY_1) {
-                if (!pshot) fire_player();
-                pshot = 1;
-            } else pshot = 0;
-            if (keys & PORT_A_KEY_2) weapon = 1;
+                if (!fire_cooldown) { fire_player(); fire_cooldown = 7; }
+            } else fire_cooldown = 0;
+            if (fire_cooldown) --fire_cooldown;
+            if ((keys & PORT_A_KEY_2) && !special_pressed) {
+                weapon = 1; special_cooldown = 400; special_pressed = 1;
+            } else if (!(keys & PORT_A_KEY_2)) special_pressed = 0;
+            if (special_cooldown && --special_cooldown == 0) weapon = 0;
             if (keys & PORT_A_KEY_UP) py = clamp8(py - 2, FIELD_TOP, FIELD_BOTTOM);
             if (keys & PORT_A_KEY_DOWN) py = clamp8(py + 2, FIELD_TOP, FIELD_BOTTOM);
             if (keys & PORT_A_KEY_LEFT) px = clamp8(px - 2, 2, 230);
