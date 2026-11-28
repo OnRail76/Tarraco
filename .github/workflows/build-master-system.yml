@@ -20,7 +20,8 @@ concurrency:
 
 jobs:
   build-sms:
-    runs-on: ubuntu-latest
+    # SDCC 4.3 uses the calling convention expected by devkitSMS's bundled libs.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,11 +34,6 @@ jobs:
           python -m pip install pillow numpy scipy
       - name: Get devkitSMS runtime
         run: git clone --depth 1 https://github.com/sverx/devkitSMS.git devkitSMS
-      - name: Build devkitSMS library for installed SDCC
-        run: |
-          sed -i 's/SMSlib_metasprite\.rel/SMSlib_metasprite.c/' devkitSMS/SMSlib/src/Makefile
-          sed -i 's/^CFLAGS=-mz80 /CFLAGS=-mz80 --sdcccall 1 /' devkitSMS/SMSlib/src/Makefile
-          make -C devkitSMS/SMSlib/src clean ALL
       - name: Build ROM
         run: make -C master-system DEVKITSMS=../devkitSMS
       - uses: actions/upload-artifact@v4
