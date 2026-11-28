@@ -4,7 +4,9 @@ Port independiente del arcade vertical TARRACO para Sega Master System. Mantiene
 
 ## Estado
 
-Primera conversión jugable en desarrollo. La herramienta `tools/convert_assets.py` convierte el mapa original y los diseños aprobados a patrones y mapas de tiles compatibles con Master System. `src/main.c` contiene el nuevo motor: lectura de mando, scroll, formaciones, disparo, colisiones, jefe, HUD y sonido PSG. El código no reutiliza el renderizador de pantalla de Spectrum.
+Port en desarrollo. La conversión trabaja a 256 × 192, con fondos por tiles a color en zonas azul/cian y ocaso dorado, sprites SMS con transparencia, scroll vertical por VDP, patrones de oleadas, disparo mantenido, arma múltiple temporal, jefe, HUD y melodía de tres canales PSG. El renderizador ZX no se reutiliza.
+
+La ROM se sella y valida con la cabecera estándar `TMR SEGA` antes de entregarse. La versión anterior no incluía esa firma y ciertos emuladores no la reconocían; esta build corrige ese fallo. Falta validar visualmente la ejecución en un emulador o consola Master System.
 
 ## Compilar
 
@@ -24,5 +26,5 @@ Los recursos originales conservan sus créditos y licencias. El código fuente d
 
 ## Controles
 
-Cruceta: mover · 1: comenzar y disparar · 2: activar el arma múltiple.
+Cruceta: mover · 1: comenzar y mantener para disparar · 2: activar el arma múltiple durante ocho segundos.
 
