@@ -24,10 +24,10 @@ src/ms_assets.h: tools/convert_assets.py $(ASSETS)
 assets: src/ms_assets.h
 
 $(OUT)/TARRACO_MS.rel: src/main.c src/ms_assets.h | $(OUT)
-	$(SDCC) -mz80 --sdcccall 0 -I$(SMSLIB)/src --peep-file $(PEEP) -c $< -o $@
+	$(SDCC) -mz80 --sdcccall 1 -I$(SMSLIB)/src --peep-file $(PEEP) -c $< -o $@
 
 $(OUT)/TARRACO_MS.ihx: $(OUT)/TARRACO_MS.rel
-	$(SDCC) -mz80 --sdcccall 0 --no-std-crt0 --data-loc 0xC000 -o $@ $(CRT0) $(SMSLIB)/SMSlib.lib $<
+	$(SDCC) -mz80 --sdcccall 1 --no-std-crt0 --data-loc 0xC000 -o $@ $(CRT0) $(SMSLIB)/SMSlib.lib $<
 
 $(OUT)/TARRACO_MS.sms: $(OUT)/TARRACO_MS.ihx
 	$(IHX2SMS) $< $@
