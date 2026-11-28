@@ -32,6 +32,7 @@ jobs:
       - name: Build devkitSMS library for installed SDCC
         run: |
           sed -i 's/SMSlib_metasprite\.rel/SMSlib_metasprite.c/' devkitSMS/SMSlib/src/Makefile
+          sed -i 's/^CFLAGS=-mz80 /CFLAGS=-mz80 --sdcccall 0 /' devkitSMS/SMSlib/src/Makefile
           make -C devkitSMS/SMSlib/src clean ALL
       - name: Build ROM
         run: make -C master-system DEVKITSMS=../devkitSMS
