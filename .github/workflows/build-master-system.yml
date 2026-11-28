@@ -28,7 +28,7 @@ jobs:
           sudo apt-get install -y sdcc
           python -m pip install pillow numpy scipy
       - name: Get devkitSMS runtime
-        run: git clone --depth 1 https://github.com/sverx/devkitSMS.git ../devkitSMS
+        run: git clone --depth 1 https://github.com/sverx/devkitSMS.git devkitSMS
       - name: Build ROM
         run: make -C master-system DEVKITSMS=../devkitSMS
       - uses: actions/upload-artifact@v4
