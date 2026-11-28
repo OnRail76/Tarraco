@@ -59,19 +59,24 @@ static void set_palette(void) {
 }
 
 static void load_map(void) {
-    uint8_t row;
+    uint8_t row, col;
     SMS_loadTiles(bg_tiles, BG_TILE_BASE, BG_TILE_COUNT * 32);
     SMS_loadTiles(sprite_tiles, SPRITE_TILE_BASE, sizeof(sprite_tiles));
     for (row = 0; row < 32; ++row) {
-        SMS_loadTileMap(0, row, &bg_map[(uint16_t)row * BG_MAP_COLS], BG_MAP_COLS * 2);
+        SMS_setNextTileatXY(0, row);
+        for (col = 0; col < BG_MAP_COLS; ++col)
+            SMS_setTile((uint16_t)(0x0800 | bg_map[(uint16_t)row * BG_MAP_COLS + col]));
     }
 }
 
 static void update_map_row(void) {
     uint8_t physical = (uint8_t)((world_row + 24) & 31);
     uint16_t logical = (uint16_t)(world_row + 24);
+    uint8_t col;
     if (logical >= BG_MAP_ROWS) logical = 0;
-    SMS_loadTileMap(0, physical, &bg_map[logical * BG_MAP_COLS], BG_MAP_COLS * 2);
+    SMS_setNextTileatXY(0, physical);
+    for (col = 0; col < BG_MAP_COLS; ++col)
+        SMS_setTile((uint16_t)(0x0800 | bg_map[logical * BG_MAP_COLS + col]));
 }
 
 static void ui(void) {
