@@ -106,9 +106,9 @@ def main():
     if 208 + len(sprite_tiles) > 256:
         raise SystemExit(f"sprite tiles exceed SMS tile range: {208 + len(sprite_tiles)}")
 
-    # SMS background tilemap entries are little-endian words. 0x0800 selects
-    # the second palette, where the converted blue/stone landscape lives.
-    map_words = (map_ids + 128).astype(np.uint16) | 0x0800
+    # Store only the low tile byte. Every entry uses the same second-palette
+    # attribute, which the runtime adds while streaming each row to the VDP.
+    map_ids = (map_ids + 128).astype(np.uint8)
     palette_bg = [0x00, 0x02, 0x16, 0x2A, 0x3F, 0x0C, 0x20, 0x30,
                   0x01, 0x05, 0x15, 0x25, 0x35, 0x09, 0x19, 0x29]
     palette_spr = [0x00, 0x0F, 0x3F, 0x2B, 0x3F, 0x3B, 0x2F, 0x1F,
@@ -119,7 +119,7 @@ def main():
               f"#define BG_MAP_COLS 32", "#define BG_TILE_BASE 128", "#define SPRITE_TILE_BASE 208"]
     header += [f"#define {name} {idx}" for name, idx in sprite_index.items()]
     header.append(c_array("bg_tiles", "uint8_t", pattern_bytes, 24))
-    header.append(c_array("bg_map", "uint16_t", map_words.reshape(-1), 16))
+    header.append(c_array("bg_map", "uint8_t", map_ids, 24))
     header.append(c_array("sprite_tiles", "uint8_t", all_sprites, 24))
     header.append(c_array("bg_palette", "uint8_t", palette_bg, 16))
     header.append(c_array("sprite_palette", "uint8_t", palette_spr, 16))
@@ -127,7 +127,7 @@ def main():
     (args.out / "ms_assets.h").write_text("\n".join(header), encoding="utf-8")
     print(f"SMS assets: {len(unique)} background tiles, {rows} map rows, "
           f"{len(sprite_tiles)} sprite tiles; {len(pattern_bytes)} + "
-          f"{map_words.nbytes} + {len(all_sprites)} bytes")
+          f"{map_ids.nbytes} + {len(all_sprites)} bytes")
 
 
 if __name__ == "__main__":
