@@ -31,6 +31,7 @@ $(OUT)/TARRACO_MS.ihx: $(OUT)/TARRACO_MS.rel
 
 $(OUT)/TARRACO_MS.sms: $(OUT)/TARRACO_MS.ihx
 	$(IHX2SMS) $< $@
+	python3 tools/fix_rom.py $@
 
 clean:
 	rm -rf $(OUT)
