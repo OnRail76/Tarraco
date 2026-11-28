@@ -107,7 +107,7 @@ static void clear_entities(void) {
 
 static void title_screen(void) {
     SMS_displayOff();
-    SMS_VRAMmemsetW(0x7800, 0, 32 * 28);
+    SMS_VRAMmemsetW(0x7800, 0, 32 * 32 * 2);
     SMS_autoSetUpTextRenderer();
     set_palette();
     SMS_printatXY(9, 4, "TARRACO");
@@ -133,7 +133,7 @@ static void start_game(void) {
     boss_active = 0; boss_hp = 0; boss_clock = 0; frame_no = 0;
     clear_entities();
     SMS_displayOff();
-    SMS_VRAMmemsetW(0x7800, 0, 32 * 28);
+    SMS_VRAMmemsetW(0x7800, 0, 32 * 32 * 2);
     SMS_autoSetUpTextRenderer();
     load_map();
     set_palette();
