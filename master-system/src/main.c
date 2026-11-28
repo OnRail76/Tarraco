@@ -86,11 +86,13 @@ static void ui(void) {
 
 static void draw_score(void) {
     char digits[6];
+    static const uint16_t place[5] = {10000, 1000, 100, 10, 1};
     uint16_t value = score;
-    uint8_t i;
+    uint8_t i, digit;
     for (i = 0; i < 5; ++i) {
-        digits[4 - i] = '0' + (value % 10);
-        value /= 10;
+        digit = 0;
+        while (value >= place[i]) { value -= place[i]; ++digit; }
+        digits[i] = '0' + digit;
     }
     digits[5] = 0;
     SMS_printatXY(18, 0, digits);
