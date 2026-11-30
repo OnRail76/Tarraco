@@ -218,7 +218,7 @@ banks[7][music_org-0xc000:music_org-0xc000+len(music_b)]=music_b
 hdr=bytearray(27);hdr[23:25]=pack(0xbff0);hdr[25]=1
 snap=hdr+banks[5]+banks[2]+banks[0]+pack(org)+bytes([0x10,0])+b''.join(banks[i] for i in (1,3,4,6,7))
 assert len(snap)==131103
-(P/'TARRACO_128_V101.sna').write_bytes(snap);(P/'fixed.bin').write_bytes(b);(P/'lower.bin').write_bytes(lower_data)
+(P/'TARRACO_128_V110.sna').write_bytes(snap);(P/'fixed.bin').write_bytes(b);(P/'lower.bin').write_bytes(lower_data)
 import json
 (P/'symbols.json').write_text(json.dumps(labels,indent=2))
 print('fixed',len(b),hex(org+len(b)),'title music',len(music_b),hex(music_org),'lower',len(lower_data),'SNA',len(snap))

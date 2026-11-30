@@ -25,10 +25,13 @@ lab('music_active');emit(0)
 lab('music_stop');emit(0xf3,0xaf);sta('music_active');call('sfx_clear');call('sfx_tick');emit(0xfb,0xc9)
 # Atomic pointer assignment; enemy fire cannot interrupt a pickup/cue,
 # a mere hit cannot interrupt an explosion.
-for name,ch,skip in [('fire','a',False),('enemy','b',True),('power','b',False),('hit','c',True),('explode','c',False),('death','c',False),('boss','c',False),('warning','b',False),('victory','b',False),('gameover','b',False),('ready','b',False)]:
+for name,ch,skip in [('fire','a',False),('enemy','b',True),('power','b',False),('explode','c',False),('death','c',False),('boss','c',False),('warning','b',False),('victory','b',False),('gameover','b',False),('ready','b',False)]:
  lab('sfx_'+name)
  if skip:ldh('sfx_ptr_'+ch);emit(0x7c,0xb5,0xc0)
  ldhl('ayseq_'+name);sth('sfx_ptr_'+ch);emit(0xc9)
+# Impact uses C when free; otherwise B carries the confirmation tone.
+# Never interrupt an explosion in C; A remains available for the player's weapon.
+lab('sfx_hit');ldh('sfx_ptr_c');emit(0x7c,0xb5);ldhl('ayseq_hit');jr(0x20,'hit_on_b');sth('sfx_ptr_c');emit(0xc9);lab('hit_on_b');sth('sfx_ptr_b');emit(0xc9)
 # Original non-musical effects, frequency in AY period units (clock ~1.773 MHz).
 def seq(name,frames):
  lab('ayseq_'+name)

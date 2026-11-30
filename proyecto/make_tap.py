@@ -1,6 +1,6 @@
 from pathlib import Path
 import struct,functools,operator
-p=Path(__file__).parent; snap=(p/'TARRACO_128_V101.sna').read_bytes()
+p=Path(__file__).parent; snap=(p/'TARRACO_128_V110.sna').read_bytes()
 w=lambda x:struct.pack('<H',x)
 banks={n:snap[27+i*16384:27+(i+1)*16384] for i,n in enumerate((5,2,0))}
 banks.update({n:snap[49183+i*16384:49183+(i+1)*16384] for i,n in enumerate((1,3,4,6,7))})
@@ -72,5 +72,5 @@ while True:
 assert ti==len(parsed) and current==0 and sp==0x6000
 for n in (0,1,2,3,4,6,7):assert ram[n]==banks[n],n
 assert ram[5][:6912]==banks[5][:6912] and ram[5][0x3200:]==banks[5][0x3200:]
-out=p/'TARRACO_128_V101.tap';out.write_bytes(tap)
+out=p/'TARRACO_128_V110.tap';out.write_bytes(tap)
 print(out,len(tap),'bytes;',len(parsed),'blocks; loader',len(code),'bytes; all 7 full banks and bank 5 resources verified')

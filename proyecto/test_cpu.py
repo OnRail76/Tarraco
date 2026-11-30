@@ -59,7 +59,9 @@ class CPU:
   elif o==0xc3 or o in (0xc2,0xca,0xd2,0xda):
    a=self.word()
    if o==0xc3 or self.cond(o):self.pc=a
-  elif o==0xcd:a=self.word();self.push(self.pc);self.pc=a
+  elif o in (0xcd,0xc4):
+   a=self.word()
+   if o==0xcd or self.cond(o):self.push(self.pc);self.pc=a
   elif o==0xc9 or o in (0xc0,0xc8,0xd0,0xd8):
    if o==0xc9 or self.cond(o):self.pc=self.pop()
   elif o in (0x01,0x11,0x21,0x31):

@@ -10,9 +10,9 @@ exec(src)
 cpu.call('sfx_reset');cpu.call('sfx_fire');cpu.call('sfx_enemy');cpu.call('sfx_death');cpu.call('sfx_tick')
 assert M.ay[7]==0x18 and M.ay[8:11]==[13,11,15], M.ay
 assert M.ay[0]==38 and M.ay[2]==190 and M.ay[4]==155
-first=cpu.readw(S['sfx_ptr_c']);cpu.call('sfx_hit');assert cpu.readw(S['sfx_ptr_c'])==first
+first=cpu.readw(S['sfx_ptr_c']);cpu.call('sfx_hit');assert cpu.readw(S['sfx_ptr_c'])==first and cpu.readw(S['sfx_ptr_b'])==S['ayseq_hit']
 for _ in range(3):cpu.call('sfx_tick')
-assert M.ay[8:11]==[4,4,15]
+assert M.ay[8:11]==[4,5,15]
 cpu.call('sfx_tick');assert M.ay[8:10]==[0,0] and M.ay[10]>0
 for _ in range(20):cpu.call('sfx_tick')
 assert M.ay[8:11]==[0,0,0]
