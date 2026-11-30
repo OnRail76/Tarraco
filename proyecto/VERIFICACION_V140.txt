@@ -1,0 +1,61 @@
+TARRACO V1.4 — INICIACIÓN Y HARDCORE
+Base V1.3. Compilación y reconstrucción TAP verificadas: 13 bloques, 125554 bytes.
+
+--- test128 ---
+PASS: 128K boot, title, cheat, first screen and ring
+PASS: hostile orb launches 17 active frames 699 pixel-verified visible frames 451
+PASS: 1700 iterations, ring, HUD attributes, page switching; visible 7 switches 9043 enemy types {0, 1, 2, 3}
+PASS: exact composed screen on 1700 frames; prefetched scroll flips 340
+PASS: all 583 tile rows / 30 dictionaries / 5 banks
+PASS: Bastion world anchor x40 y4264, four hit points
+PASS: all 38 native enemy frames/alignment combinations; exact mask draw/restore
+PASS: all eight manually selected ground anchors, reservation and HP
+PASS: Bastion cardinal sprite direction and projectile velocity
+PASS: air aim across full screen
+PASS: static boss with four destructible turret slots
+--- test_boss076 ---
+PASS: 4 simultaneous independent player projectiles; seven-iteration controlled cadence
+PASS: boss phase 1 peak orbs 5 velocities [(2, 3), (254, 3)] shot types {0}
+PASS: boss phase 2 peak orbs 5 velocities [(0, 3), (0, 4), (1, 3), (3, 3), (253, 3), (255, 3)] shot types {0}
+PASS: boss phase 3 peak orbs 5 velocities [(0, 4), (1, 4), (3, 4), (253, 4), (255, 4)] shot types {1}
+PASS: 479 boss frames compared byte-for-byte; exact ring restoration; peak concurrent projectiles 10
+PASS: four turrets with 6 HP each, core protected until all gone, 24 independent core hits
+PASS: last life -> full death/recovery -> GAME OVER
+PASS: full GAME OVER screen decoded by Z80
+--- test_arcade ---
+PASS: independent AY A/B/C, tone sweeps, noise C, hit priority and automatic silence
+PASS: six real sprite frames; 24+100 IRQ recovery ticks including counter wrap; no repeated death; exact ring restoration
+PASS: seven boss explosion locations, sequential masked bursts, original landscape restored after hull destruction
+PASS: IM2 handler register/flag preservation, AY port writes, bank unchanged (RETI modeled as RET)
+PASS: final burst -> official victory screen -> next round
+--- test_hud ---
+PASS: 64 actual Z80 HUD cases in banks 5/7; every artwork pixel preserved; scores and all life counts centered; no playfield or attribute changes
+--- test_music077 ---
+PASS: 64 eighth-note steps / 704 interrupts / three melodic channels, dynamic envelopes and seamless loop; two identical complete loops
+PASS: actual IM2 music dispatch preserves registers, immediate silence and safe return to game SFX
+PASS: all 2688 position/phase/direction movement cases; 5 pixels per 4 iterations; saturated limits
+PASS: 14.08 s approximate AY register-trace audio preview exported
+--- test_contraste101 ---
+PASS: 9678 central collision cases, ordinary/boss bullets and all airframes
+--- test_impacts110 ---
+PASS: 25344 primary, upgraded and extra shot collision cases across all four enemy families and slots
+PASS: 267 boss core lane/edge cases and brief spark trigger
+PASS: three resistant enemy masks preserved, solid flash and exact background restoration
+PASS: actual visible TITAN flash lasts two rendered frames and normal art returns
+PASS: core spark expires after two frames; never displaces a full explosion
+--- test_difficulty120 ---
+PASS: title default easy, 1/2 and O/P select, hard persistent; 1000 hard frames, 234 scrolls, 0 unprepared, 9 enemy launches, 8 wave changes, max 4 enemies
+PASS: mode 0 fire gap 64 wave cycle 160 air bullet dy 2
+PASS: mode 1 fire gap 38 wave cycle 120 air bullet dy 3
+PASS: boss mode 0 phase 0 period 192 peak 6
+PASS: boss mode 0 phase 1 period 192 peak 5
+PASS: boss mode 0 phase 2 period 192 peak 5
+PASS: boss mode 1 phase 0 period 128 peak 5
+PASS: boss mode 1 phase 1 period 128 peak 5
+PASS: boss mode 1 phase 2 period 128 peak 5
+--- test_easy140 ---
+PASS: title default easy, 1/2 and O/P select, easy persistent; 1000 easy frames, 234 scrolls, 0 unprepared, 6 enemy launches, 6 wave changes, max 4 enemies
+--- comparación V1.3 FÁCIL / V1.4 HARDCORE ---
+PASS: 400 iteraciones de juego (estados seleccionados y hash de pantalla) y 768 pasos de patrones del jefe coinciden exactamente.
+PASS: siete de ocho bancos RAM idénticos a V1.3; solo cambia banco de código 2. Todos los assets idénticos.
+Las pruebas Z80 no miden contención ULA ni FPS reales. Pendiente validación jugable en Fuse.

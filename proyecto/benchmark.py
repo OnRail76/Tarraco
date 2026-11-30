@@ -16,6 +16,7 @@ def step():
  elif o in (0x18,0x20,0x28,0x30,0x38):t=12 if o==0x18 or cpu.pc!=(pc+2)&65535 else 7
  elif o in (0xc3,0xc2,0xca,0xd2,0xda):t=10
  elif o==0xcd:t=17
+ elif o==0xc4:t=10 if z else 17
  elif o in (0xc0,0xc8,0xd0,0xd8):t=5 if cpu.pc==(pc+1)&65535 else 11
  elif o==0xc9:t=10
  elif o in (0x01,0x11,0x21,0x31):t=10
@@ -44,7 +45,10 @@ for n,v in [('live_mask',15),('old_live_mask',15),('x',89),('y',152),('old_x',88
 for dirty in [0,1]:
  cpu.w('dirty',dirty);cycles=0;cpu.call('frame_draw');print(p.name,'scroll' if dirty else 'normal',cycles)
 if 'prefill_tick' in S:
- cpu.w('dirty',0);cpu.w('prefill_y',1);cpu.w('speed',5);cycles=0;cpu.call('prefill_tick');print(p.name,'prefill (48 rows)',cycles)
- for i in range(3):cpu.call('prefill_tick')
+ cpu.w('dirty',0);cpu.w('prefill_y',1);cpu.w('speed',5);cycles=0;cpu.call('prefill_tick');print(p.name,'prefill chunk',cpu.v('prefill_count'),'rows',cycles)
+ while cpu.v('prefill_y')<192:cpu.call('prefill_tick')
  assert cpu.v('prefill_y')==192
  cpu.call('advance');cpu.w('dirty',1);cpu.w('scroll_ready',1);cycles=0;cpu.call('frame_draw');print(p.name,'prepared scroll',cycles)
+
+if 'prefill_tick' in S:
+ cpu.w('prefill_y',1);cycles=0;cpu.call('prefill_tick');print(p.name,'post-scroll prefill',cycles)

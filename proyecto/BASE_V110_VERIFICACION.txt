@@ -1,0 +1,44 @@
+TARRACO V1.1 — VERIFICACIÓN
+Compilación repetida: TAP idéntico SHA256.
+Bancos 0,1,3,4,5,6,7 idénticos a V1.0.1; únicamente banco 2 modificado.
+e263e32db53ace1355cdee960d0d2f845ce29323553d900483d8fb1db7d221d9  TARRACO_128_V110.tap
+--- test128 ---
+PASS: 128K boot, title, cheat, first screen and ring
+PASS: hostile orb launches 17 active frames 699 pixel-verified visible frames 451
+PASS: 1700 iterations, ring, HUD attributes, page switching; visible 7 switches 8361 enemy types {0, 1, 2, 3}
+PASS: exact composed screen on 1700 frames; prefetched scroll flips 340
+PASS: all 583 tile rows / 30 dictionaries / 5 banks
+PASS: Bastion world anchor x40 y4264, four hit points
+PASS: all 38 native enemy frames/alignment combinations; exact mask draw/restore
+PASS: all eight manually selected ground anchors, reservation and HP
+PASS: Bastion cardinal sprite direction and projectile velocity
+PASS: air aim across full screen
+PASS: static boss with four destructible turret slots
+--- test_boss076 ---
+PASS: 4 simultaneous independent player projectiles; seven-iteration controlled cadence
+PASS: boss phase 1 peak orbs 5 velocities [(2, 3), (254, 3)] shot types {0}
+PASS: boss phase 2 peak orbs 5 velocities [(0, 3), (0, 4), (1, 3), (3, 3), (253, 3), (255, 3)] shot types {0}
+PASS: boss phase 3 peak orbs 5 velocities [(0, 4), (1, 4), (3, 4), (253, 4), (255, 4)] shot types {1}
+PASS: 479 boss frames compared byte-for-byte; exact ring restoration; peak concurrent projectiles 10
+PASS: four turrets with 6 HP each, core protected until all gone, 24 independent core hits
+PASS: last life -> full death/recovery -> GAME OVER
+PASS: full GAME OVER screen decoded by Z80
+--- test_arcade ---
+PASS: independent AY A/B/C, tone sweeps, noise C, hit priority and automatic silence
+PASS: six real sprite frames; 24+100 IRQ recovery ticks including counter wrap; no repeated death; exact ring restoration
+PASS: seven boss explosion locations, sequential masked bursts, original landscape restored after hull destruction
+PASS: IM2 handler register/flag preservation, AY port writes, bank unchanged (RETI modeled as RET)
+PASS: final burst -> official victory screen -> next round
+--- test_music077 ---
+PASS: 64 eighth-note steps / 704 interrupts / three melodic channels, dynamic envelopes and seamless loop; two identical complete loops
+PASS: actual IM2 music dispatch preserves registers, immediate silence and safe return to game SFX
+PASS: all 2688 position/phase/direction movement cases; 5 pixels per 4 iterations; saturated limits
+PASS: 14.08 s approximate AY register-trace audio preview exported
+--- test_hud ---
+PASS: 64 actual Z80 HUD cases in banks 5/7; every artwork pixel preserved; scores and all life counts centered; no playfield or attribute changes
+PASS: 9678 central collision cases, ordinary/boss bullets and all airframes
+PASS: 25344 primary, upgraded and extra shot collision cases across all four enemy families and slots
+PASS: 267 boss core lane/edge cases and brief spark trigger
+PASS: three resistant enemy masks preserved, solid flash and exact background restoration
+PASS: actual visible TITAN flash lasts two rendered frames and normal art returns
+PASS: core spark expires after two frames; never displaces a full explosion

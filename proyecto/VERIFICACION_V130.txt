@@ -1,0 +1,68 @@
+TARRACO V1.3 — OPTIMIZACIÓN DE RENDERIZADO
+
+--- test128 ---
+PASS: 128K boot, title, cheat, first screen and ring
+PASS: hostile orb launches 17 active frames 699 pixel-verified visible frames 451
+PASS: 1700 iterations, ring, HUD attributes, page switching; visible 7 switches 9043 enemy types {0, 1, 2, 3}
+PASS: exact composed screen on 1700 frames; prefetched scroll flips 340
+PASS: all 583 tile rows / 30 dictionaries / 5 banks
+PASS: Bastion world anchor x40 y4264, four hit points
+PASS: all 38 native enemy frames/alignment combinations; exact mask draw/restore
+PASS: all eight manually selected ground anchors, reservation and HP
+PASS: Bastion cardinal sprite direction and projectile velocity
+PASS: air aim across full screen
+PASS: static boss with four destructible turret slots
+--- test_difficulty120 ---
+PASS: title default easy, 1/2 and O/P select, hard persistent; 1000 hard frames, 234 scrolls, 0 unprepared, 13 enemy launches, 9 wave changes, max 4 enemies
+PASS: mode 0 fire gap 38 wave cycle 120 air bullet dy 3
+PASS: mode 1 fire gap 22 wave cycle 104 air bullet dy 4
+PASS: boss mode 0 phase 0 period 128 peak 5
+PASS: boss mode 0 phase 1 period 128 peak 5
+PASS: boss mode 0 phase 2 period 128 peak 5
+PASS: boss mode 1 phase 0 period 96 peak 6
+PASS: boss mode 1 phase 1 period 96 peak 6
+PASS: boss mode 1 phase 2 period 96 peak 6
+--- test_boss076 ---
+PASS: 4 simultaneous independent player projectiles; seven-iteration controlled cadence
+PASS: boss phase 1 peak orbs 5 velocities [(2, 3), (254, 3)] shot types {0}
+PASS: boss phase 2 peak orbs 5 velocities [(0, 3), (0, 4), (1, 3), (3, 3), (253, 3), (255, 3)] shot types {0}
+PASS: boss phase 3 peak orbs 5 velocities [(0, 4), (1, 4), (3, 4), (253, 4), (255, 4)] shot types {1}
+PASS: 479 boss frames compared byte-for-byte; exact ring restoration; peak concurrent projectiles 10
+PASS: four turrets with 6 HP each, core protected until all gone, 24 independent core hits
+PASS: last life -> full death/recovery -> GAME OVER
+PASS: full GAME OVER screen decoded by Z80
+--- test_arcade ---
+PASS: independent AY A/B/C, tone sweeps, noise C, hit priority and automatic silence
+PASS: six real sprite frames; 24+100 IRQ recovery ticks including counter wrap; no repeated death; exact ring restoration
+PASS: seven boss explosion locations, sequential masked bursts, original landscape restored after hull destruction
+PASS: IM2 handler register/flag preservation, AY port writes, bank unchanged (RETI modeled as RET)
+PASS: final burst -> official victory screen -> next round
+--- test_music077 ---
+PASS: 64 eighth-note steps / 704 interrupts / three melodic channels, dynamic envelopes and seamless loop; two identical complete loops
+PASS: actual IM2 music dispatch preserves registers, immediate silence and safe return to game SFX
+PASS: all 2688 position/phase/direction movement cases; 5 pixels per 4 iterations; saturated limits
+PASS: 14.08 s approximate AY register-trace audio preview exported
+--- test_hud ---
+PASS: 64 actual Z80 HUD cases in banks 5/7; every artwork pixel preserved; scores and all life counts centered; no playfield or attribute changes
+--- test_contraste101 ---
+PASS: 9678 central collision cases, ordinary/boss bullets and all airframes
+--- test_impacts110 ---
+PASS: 25344 primary, upgraded and extra shot collision cases across all four enemy families and slots
+PASS: 267 boss core lane/edge cases and brief spark trigger
+PASS: three resistant enemy masks preserved, solid flash and exact background restoration
+PASS: actual visible TITAN flash lasts two rendered frames and normal art returns
+PASS: core spark expires after two frames; never displaces a full explosion
+
+Escenario idéntico: cuatro enemigos, SOL, proyectil propio y enemigo.
+V1.2 normal: 81890 T; V1.3: 78131 T (-4.59%).
+V1.2 cruce horizontal simultáneo de las cinco naves: 98401 T; V1.3: 80366 T (-18.33%).
+V1.2 scroll preparado: 82875 T; V1.3: 78986 T (-4.69%).
+V1.2 y V1.3 prefill de 39 filas: 19333 T; después de scroll: 19335 T.
+Cruce horizontal + prefill: 117734 -> 99699 T (-15.32%).
+Transferencia completa de respaldo: 149177 -> 146498 T (-1.80%).
+Estimación de ciclos de instrucciones Z80, sin contención ULA ni temporización real de IRQ. No representa FPS reales.
+
+26d2a2f9ce6565208b7934439570e83cff0d858be10460ecbad8d77497a1bef0  TARRACO_128_V130.tap
+TAP: 13 bloques y carga reconstruida de siete bancos completos y recursos del banco 5 comprobados por make_tap.py.
+Bancos 0,1,3,4,5,6 idénticos a V1.2. Banco 7: 14 bytes distintos por direcciones reubicadas del reproductor; datos gráficos y musicales iguales. Banco 2: código reensamblado.
+Comparación adicional entre versiones de 1200 iteraciones: no finalizada; no se contabiliza como aprobada. Prueba real en Fuse pendiente.

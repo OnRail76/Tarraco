@@ -1,3 +1,14 @@
-V1.0.1 oficial aprobada el 28/11/2026.
-Contornos negros exteriores reforzados en SOL, ORBIS, FALX, TITAN, BASTION y nodriza. 1.146 negros adicionales, sin eliminar blancos. Hitbox SOL 6x6 central. 9.678 comprobaciones de colisiones.
-SHA-256 TAP: 29a5610d191d0888e870406d2bd96b778684fb902d2b7373b6e4b1624c72a66b
+SOL · 1: 194 blancos conservados; +70 negros
+SOL · 2: 192 blancos conservados; +70 negros
+ORBIS · 1: 116 blancos conservados; +44 negros
+ORBIS · 2: 112 blancos conservados; +44 negros
+FALX · 1: 63 blancos conservados; +54 negros
+FALX · 2: 65 blancos conservados; +46 negros
+TITAN · 1: 193 blancos conservados; +90 negros
+TITAN · 2: 195 blancos conservados; +84 negros
+BASTION · 1: 90 blancos conservados; +54 negros
+BASTION · 2: 90 blancos conservados; +54 negros
+BASTION · 3: 90 blancos conservados; +54 negros
+BASTION · 4: 90 blancos conservados; +54 negros
+NODRIZA: 3347 blancos conservados; +428 negros
+Total: 4837 blancos; 1146 negros adicionales

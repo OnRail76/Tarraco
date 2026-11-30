@@ -16,7 +16,7 @@ call('slots_snapshot');emit(0xc9)
 # Present only affected regions between scroll steps. All current sprites are already in the ring.
 lab('present');lda('dirty');emit(0xb7);jr(0x28,'present_partial');lda('scroll_ready');emit(0xb7);op(0xca,'draw');ldh('offset');op(0x11,0x4000);lda('screen_hi');emit(0xb2,0x57);emit(*([0xed,0xa0]*24));
 for n in ('old_live_mask','old_shot_active','old_power_active','old_enemy_shot_active','old_explosion_active'):set8(n,0)
-lda('player_x');sta('old_x');lda('player_y');sta('old_y');lab('present_partial');set8('entity',0);lda('old_x');emit(0xe6,0xf8,0x47);lda('player_x');emit(0xe6,0xf8,0xb8);jr(0x20,'present_player_old');lda('old_y');emit(0x47);lda('player_y');emit(0xb8);jr(0x28,'present_player_new');jr(0x38,'player_new_smaller');emit(0x90);jr(0x18,'player_union_diff');lab('player_new_smaller');emit(0x78);lda('player_y');emit(0x47);lda('old_y');emit(0x90);lab('player_union_diff');emit(0xfe,24);jr(0x30,'present_player_old');emit(0xc6,24,0xf5,0x78);sta('y');lda('player_x');sta('x');emit(0xf1);call('dirty_copy_count');jr(0x18,'present_player_done');lab('present_player_old');lda('old_x');sta('x');lda('old_y');sta('y');call('dirty_copy');lab('present_player_new');lda('player_x');sta('x');lda('player_y');sta('y');call('dirty_copy');lab('present_player_done')
+lda('player_x');sta('old_x');lda('player_y');sta('old_y');lab('present_partial');set8('entity',0);lda('player_x');emit(0x47);lda('old_x');emit(0x4f);lda('player_y');emit(0x57);lda('old_y');emit(0x5f);call('present_union');jr(0x38,'present_player_done');lab('present_player_old');lda('old_x');sta('x');lda('old_y');sta('y');call('dirty_copy');lab('present_player_new');lda('player_x');sta('x');lda('player_y');sta('y');call('dirty_copy');lab('present_player_done')
 for i in range(4):
  lda('etype'+str(i));call('enemy_entity');emit(0xdd,0x21);word('ex'+str(i));emit(0x0e,1<<i);call('present_enemy')
 for n,mode in [('shot',2),('power',1),('enemy_shot',4),('explosion',5)]:
@@ -29,8 +29,12 @@ call('slots_present');emit(0xc9)
 # IX points to the enemy state. C is its occupancy bit. Merge old/new vertical
 # rectangles if X is unchanged, and do nothing for stationary, unanimated enemies.
 lab('enemy_entity');emit(0xfe,3);jr(0x20,'enemy_air_entity');emit(0x3e,1);jr(0x18,'enemy_entity_ok');lab('enemy_air_entity');emit(0xfe,2,0x3e,3);jr(0x20,'enemy_entity_ok');emit(0x3e,5);lab('enemy_entity_ok');sta('entity');emit(0xc9)
-lab('present_enemy');lda('old_live_mask');emit(0xa1);jr(0x28,'present_only_new');lda('live_mask');emit(0xa1);jr(0x28,'present_enemy_old');emit(0xdd,0x7e,0,0xe6,0xf8,0x47,0xdd,0x7e,2,0xe6,0xf8,0xb8);jr(0x20,'present_both');emit(0xdd,0x46,1,0xdd,0x7e,3,0xb8);jr(0x38,'present_old_smaller');emit(0x90);jr(0x18,'present_diff');lab('present_old_smaller');emit(0x78,0xdd,0x46,3,0x90);lab('present_diff');emit(0xfe,16);jr(0x30,'present_both');emit(0xf5,0x78);sta('y');emit(0xdd,0x7e,0);sta('x');call('entity_height');emit(0xf1,0x80);jp('dirty_copy_count')
+lab('present_enemy');lda('old_live_mask');emit(0xa1);jr(0x28,'present_only_new');lda('live_mask');emit(0xa1);jr(0x28,'present_enemy_old');emit(0xdd,0x46,0,0xdd,0x4e,2,0xdd,0x56,1,0xdd,0x5e,3);call('present_union');emit(0xd8)
 lab('present_both');emit(0xdd,0xe5);call('present_enemy_old');emit(0xdd,0xe1);jr(0x18,'present_enemy_new');lab('present_only_new');lda('live_mask');emit(0xa1,0xc8);lab('present_enemy_new');emit(0xdd,0x7e,0);sta('x');emit(0xdd,0x7e,1);sta('y');jp('dirty_copy');lab('present_enemy_old');emit(0xdd,0x7e,2);sta('x');emit(0xdd,0x7e,3);sta('y');jp('dirty_copy')
+# B/C=new/old x, D/E=new/old y. Merge overlapping dirty rectangles,
+# including one-byte horizontal transitions when vertical separation <=4.
+# Failure leaves IX and entity intact; success returns carry set.
+lab('present_union');emit(0x78,0xe6,0xf8,0x47,0x79,0xe6,0xf8,0x4f,0x90);jr(0x28,'union_same_x');emit(0xfe,8);jr(0x28,'union_adjacent');emit(0xfe,248);jr(0x20,'union_fail');emit(0x41);lab('union_adjacent');emit(0x0e,1);jr(0x18,'union_x_ready');lab('union_same_x');emit(0x0e,0);lab('union_x_ready');emit(0x78);sta('x');emit(0x7a,0x93);jr(0x30,'union_y_ready');emit(0x2f,0x3c,0x5a);lab('union_y_ready');emit(0x57,0x7b);sta('y');call('entity_height');emit(0x7a,0xb8);jr(0x30,'union_fail');emit(0x79,0xb7);jr(0x28,'union_count');emit(0x7a,0xfe,5);jr(0x30,'union_fail');emit(0x80,0xf5);lda('entity');emit(0xb7,0x3e,7);jr(0x28,'union_mode');lda('entity');emit(0xfe,1,0x3e,3);jr(0x28,'union_mode');emit(0xaf);lab('union_mode');sta('entity');emit(0xf1);jr(0x18,'union_copy');lab('union_count');emit(0x7a,0x80);lab('union_copy');call('dirty_copy_count');emit(0x3e,0,0xfe,1,0xc9);lab('union_fail');emit(0xb7,0xc9)
 # Compose the extra two entities after player, wave, and own shot.
 lab('extra_compose')
 for n in ('power','enemy_shot','explosion'):
@@ -46,14 +50,14 @@ lab('lose_life');lda('death');emit(0xb7,0xc0);lda('invuln');emit(0xb7,0xc0);lda(
 # One readable hostile orb, aimed on creation; never tracks the player after launch.
 lab('enemy_bullet_tick');lda('boss_mode');emit(0xb7);op(0xc2,'boss_bullets');lda('enemy_shot_active');emit(0xb7);jr(0x28,'enemy_fire_wait');lda('enemy_dy');emit(0x47);lda('enemy_shot_y');emit(0x80,0xfe,185);jr(0x30,'enemy_bullet_expire');sta('enemy_shot_y');lda('enemy_dx');emit(0x47);lda('enemy_shot_x');emit(0x80,0xfe,177);jr(0x30,'enemy_bullet_expire');sta('enemy_shot_x');lda('enemy_shot_y');emit(0xd6,2,0x47);lda('y');emit(0x4f,0x78,0x91,0xfe,13,0xd0);lda('enemy_shot_x');emit(0xd6,2,0x47);lda('x');emit(0x4f,0x78,0x91,0xfe,13,0xd0);set8('enemy_shot_active',0);call('lose_life');emit(0xc9)
 lab('enemy_bullet_expire');set8('enemy_shot_active',0);emit(0xc9)
-lab('enemy_fire_wait');lda('enemy_fire_timer');emit(0x3c);sta('enemy_fire_timer');emit(0xfe,38,0xd8);set8('enemy_fire_timer',0);set8('enemy_dx',0);set8('enemy_dy',3);lab('enemy_normal_fire');lda('fire_turn');emit(0xee,1);sta('fire_turn');jr(0x28,'air_first');lda('live_mask');emit(0xe6,8);jr(0x28,'air_first');lda('etype3');emit(0xfe,3);op(0xca,'turret_fire');lab('air_first')
+lab('enemy_fire_wait');lda('enemy_fire_timer');emit(0x3c);sta('enemy_fire_timer');emit(0x47);lda('difficulty');emit(0xb7,0x78);jr(0x28,'fire_easy');emit(0xfe,38);jr(0x18,'fire_compare');lab('fire_easy');emit(0xfe,64);lab('fire_compare');emit(0xd8);set8('enemy_fire_timer',0);set8('enemy_dx',0);lda('difficulty');emit(0xc6,2);sta('enemy_dy');lab('enemy_normal_fire');lda('fire_turn');emit(0xee,1);sta('fire_turn');jr(0x28,'air_first');lda('live_mask');emit(0xe6,8);jr(0x28,'air_first');lda('etype3');emit(0xfe,3);op(0xca,'turret_fire');lab('air_first')
 for i in range(4):
  lda('live_mask');emit(0xe6,1<<i);jr(0x28,'fire_next'+str(i));lda('ey'+str(i));emit(0xfe,165);jr(0x30,'fire_next'+str(i));lda('etype'+str(i));emit(0xfe,3);op(0xca,'turret_fire');lda('ex'+str(i));emit(0xc6,8,0xfe,177);jr(0x38,'fire_x_ok'+str(i));emit(0x3e,176);lab('fire_x_ok'+str(i));sta('enemy_shot_x');lda('ey'+str(i));emit(0xc6,14);sta('enemy_shot_y');set8('enemy_shot_active',1);call('sfx_enemy');jp('enemy_air_aim');lab('fire_next'+str(i))
 emit(0xc9)
 lab('enemy_air_aim');lda('enemy_shot_x');emit(0x47);lda('x');emit(0xc6,8,0x90);jr(0x38,'aim_left');emit(0xfe,8,0xd8,0x3e,1);jr(0x18,'aim_store');lab('aim_left');emit(0x2f,0x3c,0xfe,8,0xd8,0x3e,255);lab('aim_store');sta('enemy_dx');emit(0xc9)
 # Fixed turret fires along its displayed cardinal direction.
-lab('turret_fire');lda('ey3');emit(0xfe,168,0xd0,0xc6,5);sta('enemy_shot_y');lda('ex3');emit(0xc6,4);sta('enemy_shot_x');call('turret_direction');emit(0x87,0x6f,0x26,0);op(0x11,'turret_velocities');emit(0x19,0x7e);sta('enemy_dx');emit(0x23,0x7e);sta('enemy_dy');set8('enemy_shot_active',1);jp('sfx_enemy')
-lab('turret_velocities');emit(0,253,3,0,0,3,253,0)
+lab('turret_fire');lda('ey3');emit(0xfe,168,0xd0,0xc6,5);sta('enemy_shot_y');lda('ex3');emit(0xc6,4);sta('enemy_shot_x');call('turret_direction');emit(0x87,0x6f,0x26,0);op(0x11,'turret_velocities');lda('difficulty');emit(0xb7);jr(0x20,'turret_velocity_table');op(0x11,'turret_velocities_easy');lab('turret_velocity_table');emit(0x19,0x7e);sta('enemy_dx');emit(0x23,0x7e);sta('enemy_dy');set8('enemy_shot_active',1);jp('sfx_enemy')
+lab('turret_velocities');emit(0,253,3,0,0,3,253,0);lab('turret_velocities_easy');emit(0,254,2,0,0,2,254,0)
 lab('enemy_dx');emit(0);lab('enemy_dy');emit(3);lab('fire_turn');emit(0)
 lab('power_tick');lda('power_active');emit(0xb7,0xc8);lda('anim_tick');emit(0xe6,1);jr(0x20,'power_check');lda('power_y');emit(0x3c,0xfe,176);jr(0x38,'power_store');set8('power_active',0);emit(0xc9);lab('power_store');sta('power_y');lab('power_check');lda('power_x');emit(0x47);lda('x');emit(0xc6,23,0x90,0xfe,39,0xd0);lda('power_y');emit(0x47);lda('y');emit(0xc6,23,0x90,0xfe,39,0xd0);set8('power_active',0);lda('weapon');emit(0xfe,2);jr(0x30,'power_bonus');emit(0x3c);sta('weapon');call('sfx_power');emit(0xc9);lab('power_bonus');emit(0x06,5);lab('power_bonus_loop');emit(0xc5);call('add_score');emit(0xc1);jr(0x10,'power_bonus_loop');call('sfx_power');emit(0xc9)
 # Boss stays composed in the ring during its stationary/slow movement battle.
@@ -79,7 +83,7 @@ for n in ('joy','weapon','round','boss_mode','boss_x','boss_dir','boss_timer','b
  lab(n);emit(0)
 for n in ('live_mask','wave_y','shot_active','shot_x','shot_y','power_active','power_x','power_y','enemy_shot_active','enemy_shot_x','enemy_shot_y','explosion_active','explosion_x','explosion_y'):
  lab('old_'+n);emit(0)
-lab('power_saved');emit(*([0]*32));lab('enemy_shot_saved');emit(*([0]*16))
+labels['power_saved']=0x5f52;labels['enemy_shot_saved']=0x5f72
 for i in range(2):
  lab('power_sprite'+str(i));pix=(P/'assets/POWERUP'/f'power_{i}.bin').read_bytes();msk=(P/'assets/POWERUP'/f'power_{i}_mask.bin').read_bytes()
  for yy in range(16):
@@ -96,7 +100,7 @@ lab('start_explosion');lda('explosion_x');emit(0xe6,0xf8,0xfe,169);jr(0x38,'expl
 lab('explosion_start');emit(0)
 lab('explosion_tick');lda('explosion_active');emit(0xb7,0xc8,0xfe,25);jr(0x38,'explosion_regular');emit(0x3d,0xfe,25);jr(0x28,'spark_store');emit(0xaf);lab('spark_store');sta('explosion_active');emit(0xc9);lab('explosion_regular');lda('explosion_start');emit(0x47);lda('irq_tick');emit(0x90,0xfe,24);jr(0x38,'expl_still');emit(0xaf);sta('explosion_active');emit(0xc9);lab('expl_still');emit(0x47,0x3e,24,0x90);sta('explosion_active');emit(0xc9)
 lab('setup_explosion');set8('entity',5);lda('explosion_x');sta('x');lda('explosion_y');sta('y');set16('saveptr','explosion_saved');lda('explosion_active');emit(0xfe,25);jr(0x38,'explosion_frame');emit(0x3e,20);lab('explosion_frame');emit(0x47,0x3e,24,0x90,0xcb,0x3f,0xcb,0x3f,0x87,0x6f,0x26,0);op(0x11,'explosion_table');emit(0x19,0x5e,0x23,0x56,0xeb);sth('entityptr');emit(0xc9)
-lab('explosion_saved');emit(*([0]*72));lab('explosion_table')
+labels['explosion_saved']=0x5f82;lab('explosion_table')
 for i in range(6):word('explosion_sprite'+str(i))
 exec((P/'explosions.py').read_text())
 lab('gameover_screen');call('sfx_clear');ldhl('gameover_data');call('unpack_screen');call('sfx_gameover');emit(0x06,150);lab('gameover_wait');emit(0x76);jr(0x10,'gameover_wait');emit(0xc9)

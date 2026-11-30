@@ -26,4 +26,4 @@ for bank in (5,7):
     k=((y&192)<<5)+((y&7)<<8)+((y&56)<<2);assert d[k:k+24]==before[k:k+24]
 print('PASS: 64 actual Z80 HUD cases in banks 5/7; every artwork pixel preserved; scores and all life counts centered; no playfield or attribute changes')
 # Preview the exact tested layout, native RGB and enlarged, plus full screen.
-im=expected('012345',3);color=Image.new('RGB',im.size);color.paste((205,205,0),(0,0,64,192),im);color.save(P/'hud_preview_native.png');color.resize((256,768),Image.Resampling.NEAREST).save('/mnt/data/TARRACO_HUD_V076.png')
+im=expected('012345',3);color=Image.new('RGB',im.size);color.paste((205,205,0),(0,0,64,192),im);color.save(P/'hud_preview_native.png');color.resize((256,768),Image.Resampling.NEAREST).save(P/'hud_preview_4x.png')

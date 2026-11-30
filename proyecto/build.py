@@ -18,13 +18,13 @@ def ldhl(s):op(0x21,s)
 def ldh(s):op(0x2a,s)
 def sth(s):op(0x22,s)
 # BASIC returns never; ROM interrupt handler with original IY retained.
-lab('start'); emit(0xf3,0x31,0xf0,0xbf); op(0x21,0xbe00); op(0x11,0xbe01); op(0x01,256); emit(0x36,0xbd,0xed,0xb0); emit(0x3e,0xbe,0xed,0x47,0xed,0x5e); call('screen5');emit(0xaf,0xd3,0xfe);call('sfx_reset');emit(0xfb);call('sfx_ready');call('release_fire');call('wait_fire');call('title');lab('new_game');emit(0xf3,0x31,0xf0,0xbf);call('reset_game');lab('new_round');emit(0xf3,0x31,0xf0,0xbf);call('screen5');call('reset_round');call('init_hud');call('init_shadow');ldhl('map_end');sth('map_ptr');op(0x21,0x6000);sth('offset');emit(0x06,192);lab('fill_ring');emit(0xc5);call('advance');emit(0xc1);jr(0x10,'fill_ring');emit(0x3e,1);sta('dirty');call('frame_draw');emit(0xfb)
+lab('start'); emit(0xf3,0x31,0xf0,0xbf); op(0x21,0xbe00); op(0x11,0xbe01); op(0x01,256); emit(0x36,0xbd,0xed,0xb0); emit(0x3e,0xbe,0xed,0x47,0xed,0x5e); call('screen5');emit(0xaf,0xd3,0xfe);call('sfx_reset');emit(0xfb);call('sfx_ready');call('release_fire');call('wait_fire');call('title');lab('new_game');emit(0xf3,0x31,0xf0,0xbf);call('reset_game');lab('new_round');emit(0xf3,0x31,0xf0,0xbf);call('screen5');call('reset_round');call('init_hud');call('init_shadow');ldhl('map_end');sth('map_ptr');op(0x21,0x6000);sth('offset');emit(0x06,192);lab('fill_ring');emit(0xc5);call('advance');emit(0xc1);jr(0x10,'fill_ring');emit(0x3e,1);sta('dirty');call('frame_draw');call('prefill_tick');emit(0xfb)
 lab('loop');lda('irq_tick');emit(0x47);lda('last_irq');emit(0xb8);jr(0x20,'frame_ready');emit(0x76);lab('frame_ready');lda('irq_tick');sta('last_irq');call('snapshot_entities');lda('x');sta('old_x');lda('y');sta('old_y');emit(0xaf);sta('dirty');sta('scroll_ready');
-# speed buttons: 1=16,2=32,3=48 frames; no delay on key held.
+# Speed keys: 1=3, 2=5, 3=7 iterations per pixel (default 5).
 for i,delay in enumerate((3,5,7)):
  op(0x01,0xf7fe);emit(0xed,0x78,0xcb,0x47+8*i);jr(0x20,'speed'+str(i));emit(0x3e,delay);sta('speed');lab('speed'+str(i))
 lda('tick');emit(0x3c);sta('tick');emit(0x47);lda('speed');emit(0xb8);jr(0x38,'scroll');jr(0x28,'scroll');jr(0x18,'noscroll')
-lab('scroll');emit(0xaf);sta('tick');lda('boss_mode');emit(0xb7);jr(0x20,'noscroll');lda('death');emit(0xb7);jr(0x20,'noscroll');lda('prefill_y');emit(0xfe,192);jr(0x20,'prefill_missed');emit(0x3e,1);sta('scroll_ready');lab('prefill_missed');emit(0x3e,1);sta('prefill_y');call('advance');emit(0x3e,1);sta('dirty');call('check_boss_start');lda('boss_mode');emit(0xb7);jr(0x28,'noscroll');emit(0xaf);sta('scroll_ready');lab('noscroll')
+lab('scroll');lda('boss_mode');emit(0xb7);jr(0x20,'scroll_reset');lda('death');emit(0xb7);jr(0x20,'scroll_reset');lda('prefill_y');emit(0xfe,192);jr(0x20,'noscroll');emit(0xaf);sta('tick');emit(0x3e,1);sta('scroll_ready');emit(0x3e,1);sta('prefill_y');call('advance');emit(0x3e,1);sta('dirty');call('check_boss_start');lda('boss_mode');emit(0xb7);jr(0x28,'noscroll');emit(0xaf);sta('scroll_ready');jr(0x18,'noscroll');lab('scroll_reset');emit(0xaf);sta('tick');lab('noscroll')
 # movement every 4 frame ticks, using character coordinates
 # Movement each iteration, one pixel; every fourth iteration, two.
 lda('move_tick');emit(0x3c,0xe6,3);sta('move_tick')
@@ -49,18 +49,23 @@ def ring_next_de(w,tag,alt=True):
 # Convert ring IX and screen table IX into linear HL and screen DE pointers.
 lab('dirty_copy_count');emit(0xf5);call('dirty_setup');emit(0xf1);sta('copy_rows');jr(0x18,'dirty_dispatch')
 lab('dirty_copy');call('dirty_setup');emit(0x78);sta('copy_rows')
-lab('dirty_dispatch');width_dispatch('dirty_w')
-lab('dirty_setup');call('ring_setup');emit(0xdd,0xe5);call('sprite_setup');emit(0xdd,0x7e,0,0x81,0x5f,0xdd,0x56,1);lda('screen_hi');emit(0xb2,0x57,0xe1,0xc9)
-for w in (1,2,3,4):
- lab('dirty_w'+str(w));lda('copy_rows');lab('dirty_row'+str(w));emit(*([0xed,0xa0]*w));emit(0x08,0x7b,0xd6,w,0x5f,0x14,0x7a,0xe6,7);jr(0x20,'screen_next'+str(w));emit(0x7b,0xc6,32,0x5f);jr(0x38,'screen_next'+str(w));emit(0x7a,0xd6,8,0x57);lab('screen_next'+str(w));op(0x01,24-w);emit(0x09,0x7c,0xfe,0x72);jr(0x20,'dirty_nowrap'+str(w));emit(0x26,0x60);lab('dirty_nowrap'+str(w));emit(0x08,0x3d);jr(0x20,'dirty_row'+str(w));emit(0xc9)
+lab('dirty_dispatch');lda('entity');emit(0xfe,7);op(0xca,'dirty_w5');width_dispatch('dirty_w')
+# Reuse the X-byte and entity height already calculated by ring_setup.
+lab('dirty_setup');call('ring_setup');emit(0xdd,0xe5,0x4b);lda('y');emit(0x6f,0x26,0,0x29);op(0x11,'rowtab');emit(0x19,0x7e,0x81,0x5f,0x23,0x56);lda('screen_hi');emit(0xb2,0x57,0xe1,0xc9)
+for w in (1,2,3,4,5):
+ lab('dirty_w'+str(w));lda('copy_rows');lab('dirty_row'+str(w));emit(*([0xed,0xa0]*w));emit(0x08);emit(*([0x1d]*w) if w<=3 else [0x7b,0xd6,w,0x5f]);emit(0x14,0x7a,0xe6,7);jr(0x20,'screen_next'+str(w));emit(0x7b,0xc6,32,0x5f);jr(0x38,'screen_next'+str(w));emit(0x7a,0xd6,8,0x57);lab('screen_next'+str(w));op(0x01,24-w);emit(0x09,0x7c,0xfe,0x72);jr(0x20,'dirty_nowrap'+str(w));emit(0x26,0x60);lab('dirty_nowrap'+str(w));emit(0x08,0x3d);jr(0x20,'dirty_row'+str(w));emit(0xc9)
 lab('copy_rows');emit(0)
 # Start at bottom of map, move source pointer upwards by 8 scanlines (192 bytes).
 # Ring: 256 scanlines of 32 bytes, 24 visible. Insert preceding map line.
 # Logical map pointer = tile row (0..582). Each bank has six 25-row dictionaries.
 lab('advance');lda('phase');emit(0x3d,0xe6,7);sta('phase');emit(0xfe,7);jr(0x20,'same_tile_row')
 ldh('map_ptr');emit(0x7c,0xb5);jr(0x20,'map_dec');ldhl('map_end');lab('map_dec');emit(0x2b);sth('map_ptr');call('select_map_row');lab('same_tile_row')
-ldh('offset');op(0x11,24);emit(0xb7,0xed,0x52,0x7c,0xfe,0x5f);jr(0x20,'ring_ok');op(0x21,0x71e8);lab('ring_ok');sth('offset');emit(0xe5,0xdd,0xe1)
-lda('map_bank');call('page_bank');ldh('map_addr');emit(0xeb);lda('dict_page');emit(0x47);lda('phase');emit(0x80,0x67,0x06,24);lab('decode_line');emit(0x1a,0x6f,0x7e,0xdd,0x77,0,0xdd,0x23,0x13);jr(0x10,'decode_line');emit(0xc9)
+ldh('offset');op(0x11,24);emit(0xb7,0xed,0x52,0x7c,0xfe,0x5f);jr(0x20,'ring_ok');op(0x21,0x71e8);lab('ring_ok');sth('offset')
+# BC is the ring destination, DE the tile-index stream, H the dictionary page.
+# Four pixels-bytes per loop, no indexed stores and no per-byte DJNZ.
+lda('map_bank');call('page_bank');ldh('map_addr');emit(0xeb);lda('dict_page');emit(0x47);lda('phase');emit(0x80,0x67,0xed,0x4b);word('offset');emit(0x3e,6);lab('decode_line');emit(0x08)
+for _ in range(4):emit(0x1a,0x6f,0x7e,0x02,0x03,0x13)
+emit(0x08,0x3d);jr(0x20,'decode_line');emit(0xc9)
 lab('select_map_row');emit(0x06,0);op(0x11,120);lab('bank_div');emit(0xb7,0xed,0x52);jr(0x38,'bank_remainder');emit(0x04);jr(0x18,'bank_div');lab('bank_remainder');emit(0x19,0xe5,0x68,0x26,0);op(0x11,'map_bank_table');emit(0x19,0x7e);sta('map_bank');emit(0xe1,0x06,0);op(0x11,20);lab('seg_div');emit(0xb7,0xed,0x52);jr(0x38,'seg_remainder');emit(0x04);jr(0x18,'seg_div');lab('seg_remainder');emit(0x19,0x78,0x87,0x87,0x87,0xc6,0xc0);sta('dict_page');emit(0x29,0x29,0x29,0x54,0x5d,0x29,0x19);op(0x11,0xf000);emit(0x19,0x78,0xb7);jr(0x28,'map_addr_done');op(0x11,480);lab('map_seg_add');emit(0x19);jr(0x10,'map_seg_add');lab('map_addr_done');sth('map_addr');emit(0xc9)
 lab('map_bank_table');emit(0,1,3,4,6);lab('map_bank');emit(0);lab('dict_page');emit(0xc0);lab('map_addr');word(0xf000)
 # Initialize only HUD bitmap and all attributes, leaving playfield to draw.
@@ -72,14 +77,18 @@ lab('init_hud');ldhl('initial');op(0x11,0x6000);call('unpack_data');ldhl(0x6000)
 lab('draw');ldh('offset');op(0x11,0x4000);lda('screen_hi');emit(0xb2,0x57,0x3e,192);lab('drawrow');emit(*([0xed,0xa0]*24));emit(0x08,0x7b,0xd6,24,0x5f,0x14,0x7a,0xe6,7);jr(0x20,'draw_screen_next');emit(0x7b,0xc6,32,0x5f);jr(0x38,'draw_screen_next');emit(0x7a,0xd6,8,0x57);lab('draw_screen_next');emit(0x7c,0xfe,0x72);jr(0x20,'draw_nowrap');emit(0x26,0x60);lab('draw_nowrap');emit(0x08,0x3d);jr(0x20,'drawrow');emit(0xc9)
 # Prepare the hidden screen's next background in advance, using the pristine ring.
 # Dest y=1..191 comes from current y=0..190. At scroll, only row 0 and sprites are missing.
-# No work during a scroll or boss frame. At speed 3/5/7, use 96/48/32 rows per idle frame.
-lab('prefill_tick');lda('dirty');emit(0xb7,0xc0);lda('boss_mode');emit(0xb7,0xc0);lda('prefill_y');emit(0xfe,192,0xd0,0x47);lda('speed');emit(0xfe,5,0x3e,96);jr(0x38,'prefill_size');emit(0x3e,48);jr(0x28,'prefill_size');emit(0x3e,32);lab('prefill_size');emit(0x4f,0x3e,192,0x90,0xb9);jr(0x38,'prefill_clamp');emit(0x79);lab('prefill_clamp');sta('prefill_count');emit(0x80);sta('prefill_y');emit(0x78,0xf5,0x3d,0x6f,0x26,0,0x29,0x29,0x29,0x54,0x5d,0x29,0x19,0xeb);ldh('offset');emit(0x19,0x7c,0xfe,0x72);jr(0x38,'prefill_src_ok');emit(0xd6,0x12,0x67);lab('prefill_src_ok');emit(0xf1,0xe5,0x6f,0x26,0,0x29);op(0x11,'rowtab');emit(0x19,0x5e,0x23,0x56);lda('visible');emit(0xee,8,0x87,0x87,0x87,0x87,0xb2,0x57,0xe1,0x3e,7);call('page_bank');lda('prefill_count');call('drawrow');emit(0xaf);op(0xc3,'page_bank')
+# Prepare also on scroll frames (not boss): at speed 3/5/7, use up to 64/39/28 rows per iteration.
+lab('prefill_tick');lda('boss_mode');emit(0xb7,0xc0);lda('prefill_y');emit(0xfe,192,0xd0,0x47);lda('speed');emit(0xfe,5,0x3e,64);jr(0x38,'prefill_size');emit(0x3e,39);jr(0x28,'prefill_size');emit(0x3e,28);lab('prefill_size');emit(0x4f,0x3e,192,0x90,0xb9);jr(0x38,'prefill_clamp');emit(0x79);lab('prefill_clamp');sta('prefill_count');emit(0x80);sta('prefill_y');emit(0x78,0xf5,0x3d,0x6f,0x26,0,0x29,0x29,0x29,0x54,0x5d,0x29,0x19,0xeb);ldh('offset');emit(0x19,0x7c,0xfe,0x72);jr(0x38,'prefill_src_ok');emit(0xd6,0x12,0x67);lab('prefill_src_ok');emit(0xf1,0xe5,0x6f,0x26,0,0x29);op(0x11,'rowtab');emit(0x19,0x5e,0x23,0x56);lda('visible');emit(0xee,8,0x87,0x87,0x87,0x87,0xb2,0x57,0xe1,0x3e,7);call('page_bank');lda('prefill_count');call('drawrow');emit(0xaf);op(0xc3,'page_bank')
 lab('prefill_y');emit(1);lab('prefill_count');emit(0);lab('scroll_ready');emit(0)
 # Compose before copying, then restore the clean ring in reverse sprite order.
 lab('ring_setup');lda('y');emit(0x6f,0x26,0,0x29,0x29,0x29,0x54,0x5d,0x29,0x19,0xeb);ldh('offset');emit(0x19,0x7c,0xfe,0x72);jr(0x38,'ring_setup_ok');emit(0xd6,0x12,0x67);lab('ring_setup_ok');lda('x');emit(0xcb,0x3f,0xcb,0x3f,0xcb,0x3f,0x5f,0x16,0,0x19,0xe5,0xdd,0xe1);op(0xc3,'entity_height')
 # HL = mask/pixels, DE = ring, HL' = saved background. EXX switches only for
 # the background store, reducing indexed operations and keeping a true single pass.
-lab('ring_save_draw');call('ring_setup');call('sprite_ptr');emit(0x78);sta('save_rows');emit(0xdd,0xe5,0xd1,0xed,0x4b);word('saveptr');width_dispatch('save_draw_w');lab('save_rows');emit(0)
+lab('ring_save_draw');call('ring_setup');call('sprite_ptr');emit(0x78);sta('save_rows');emit(0xe5,0xdd,0xe5,0xd1);ldh('restore_cursor');emit(0x73,0x23,0x72,0x23,0xed,0x4b);word('saveptr');emit(0x71,0x23,0x70,0x23);lda('entity');emit(0x77,0x23);sth('restore_cursor');emit(0xe1);width_dispatch('save_draw_w');lab('save_rows');emit(0)
+# Each record holds ring address, saved-background address and entity mode.
+# Maximum 17 records = 85 bytes, in $5B60..$5BFF (160 bytes).
+lab('restore_cursor');word(0x5b60)
+lab('restore_all');ldh('restore_cursor');emit(0x7d,0xfe,0x60,0xc8);call('ring_restore');jr(0x18,'restore_all')
 for w in (1,2,3,4):
  lab('save_draw_w'+str(w));lda('save_rows');lab('save_draw_row'+str(w))
  if w==4:
@@ -87,15 +96,13 @@ for w in (1,2,3,4):
  emit(0x08)
  for j in range(w):emit(0x1a,0x02,0x03,0xa6,0x23,0xb6,0x23,0x12,0x13)
  ring_next_de(w,'save_draw_nowrap'+str(w),False);emit(0x3d);jr(0x20,'save_draw_row'+str(w));emit(0xc9)
-lab('ring_restore');call('ring_setup');emit(0xdd,0xe5,0xd1);ldh('saveptr');width_dispatch('restore_w')
+# LIFO restoration; no sprite lookup, address multiplication or slot scan.
+lab('ring_restore');ldh('restore_cursor');emit(0x2b,0x7e);sta('entity');emit(0x2b,0x46,0x2b,0x4e,0x2b,0x56,0x2b,0x5e);sth('restore_cursor');emit(0x60,0x69);call('entity_height');width_dispatch('restore_w')
 for w in (1,2,3,4):
  lab('restore_w'+str(w));emit(0x78);lab('restore_row'+str(w));emit(*([0xed,0xa0]*w));ring_next_de(w,'restore_nowrap'+str(w));emit(0x3d);jr(0x20,'restore_row'+str(w));emit(0xc9)
 lab('next_src');word(0);lab('rows_left');emit(0)
-# common sprite setup IX = address table + 16*y; B=16 scanlines, C=x byte.
-lab('sprite_setup');lda('y');emit(0x6f,0x26,0,0x29);op(0x11,'rowtab');emit(0x19,0xe5,0xdd,0xe1);lda('x');emit(0xcb,0x3f,0xcb,0x3f,0xcb,0x3f,0x4f);op(0xc3,'entity_height')
-def lineaddr():emit(0xdd,0x7e,0,0x81,0x5f,0xdd,0x56,1,0xdd,0x23,0xdd,0x23)
 for name,val in [('x',88),('y',152),('speed',5),('tick',0),('move_tick',0),('phase',0),('old_x',0),('old_y',0),('dirty',0),('anim_tick',0),('anim_frame',0)]:lab(name);emit(val)
-lab('offset');word(0);lab('map_ptr');word(0);lab('saved');emit(*([0]*96))
+lab('offset');word(0);lab('map_ptr');word(0);labels['saved']=0x5dc0
 # Lookup eight phase pointers. Preserves BC and IX.
 lab('sprite_ptr');lda('entity');emit(0xb7);jr(0x28,'player_ptr');ldh('entityptr');emit(0xc9);lab('player_ptr');lda('x');emit(0xe6,7,0x87,0x6f,0x26,0);op(0x11,'phase_ptr');emit(0x19,0x5e,0x23,0x56,0xeb,0xc9)
 lab('phase_ptr');
@@ -218,7 +225,7 @@ banks[7][music_org-0xc000:music_org-0xc000+len(music_b)]=music_b
 hdr=bytearray(27);hdr[23:25]=pack(0xbff0);hdr[25]=1
 snap=hdr+banks[5]+banks[2]+banks[0]+pack(org)+bytes([0x10,0])+b''.join(banks[i] for i in (1,3,4,6,7))
 assert len(snap)==131103
-(P/'TARRACO_128_V110.sna').write_bytes(snap);(P/'fixed.bin').write_bytes(b);(P/'lower.bin').write_bytes(lower_data)
+(P/'TARRACO_128_V140.sna').write_bytes(snap);(P/'fixed.bin').write_bytes(b);(P/'lower.bin').write_bytes(lower_data)
 import json
 (P/'symbols.json').write_text(json.dumps(labels,indent=2))
 print('fixed',len(b),hex(org+len(b)),'title music',len(music_b),hex(music_org),'lower',len(lower_data),'SNA',len(snap))

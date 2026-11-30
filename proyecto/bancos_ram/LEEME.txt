@@ -1,1 +1,1 @@
-Volcado de los ocho bancos de RAM de la instantánea inicial V1.0; 16384 bytes cada uno. Incluye datos de arranque, no una partida en ejecución.
+Ocho bancos RAM de 16 KiB extraídos del SNA V1.4 aprobado.
