@@ -1,0 +1,27 @@
+name: Agradecimiento a Baycorps
+on:
+  push:
+    branches: ['docs/creditos-baycorps']
+    paths: ['.github/workflows/creditos-baycorps.yml']
+permissions:
+  contents: write
+jobs:
+  creditos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Actualizar únicamente las notas de la Release V1.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view v1.1 --json body --jq .body > /tmp/notas.txt
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('/tmp/notas.txt')
+          s=p.read_text()
+          old='Agradecimientos al tester anónimo.'
+          new='Mil gracias a Baycorps, tester de TARRACO, por detectar y comunicar los problemas de colisiones que dieron lugar a la V1.1.'
+          assert old in s or new in s
+          p.write_text(s.replace(old,new))
+          PY
+          gh release edit v1.1 --notes-file /tmp/notas.txt
