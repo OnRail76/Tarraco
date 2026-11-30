@@ -59,4 +59,8 @@ La muestra WAV es una aproximación de los registros AY, no una grabación de Fu
 
 La licencia MIT preexistente del repositorio se conserva sin modificaciones. Créditos creativos del juego: Tony C. Ware.
 
+## Agradecimientos
+
+**Mil gracias a Baycorps**, tester de TARRACO, por detectar y comunicar los problemas de colisiones que dieron lugar a la V1.1. Su aportación ha sido fundamental para pulir la versión definitiva.
+
 **TARRACO VICTRIX.**
