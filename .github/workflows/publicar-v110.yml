@@ -1,0 +1,88 @@
+name: Publicar TARRACO V1.1
+on:
+  push:
+    branches: ['release/v1.1']
+    paths: ['.github/workflows/publicar-v110.yml']
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restaurar fuentes exactas de la edición aprobada
+        run: |
+          python - <<'PY'
+          import base64,gzip,json,hashlib
+          from pathlib import Path
+          def blob(b): return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          changes=json.loads(gzip.decompress(base64.b64decode(Path('.github/release-v110.b64').read_text())))
+          for name,(before,after,edits) in changes.items():
+              p=Path('proyecto')/name
+              old=p.read_bytes() if p.exists() else b''
+              assert (blob(old)==before if before else not p.exists()),name
+              lines=old.decode().splitlines(True)
+              for i,j,s in reversed(edits): lines[i:j]=[s]
+              b=''.join(lines).encode()
+              assert blob(b)==after,name
+              p.write_bytes(b)
+              print(name,after)
+          PY
+      - name: Compilar y verificar identidad binaria
+        run: |
+          python -m pip install pillow numpy scipy
+          cd proyecto
+          python new_enemies.py
+          python build.py
+          python make_tap.py
+          echo 'e263e32db53ace1355cdee960d0d2f845ce29323553d900483d8fb1db7d221d9  TARRACO_128_V110.tap' | sha256sum -c -
+          test "$(git hash-object TARRACO_128_V110.sna)" = a1c5a123ff227a32c75da9c9b2a53f1d596c8f43
+          test "$(git hash-object fixed.bin)" = e583f0d16522b5e83812d294e5076a753b6168c3
+          test "$(git hash-object symbols.json)" = ed7de9daa1c514149b7d4c99907873ded68005ec
+      - name: Pruebas Z80
+        run: |
+          cd proyecto
+          set -o pipefail
+          for script in test128.py test_boss076.py test_arcade.py test_contraste101.py test_impacts110.py; do
+            echo "--- $script ---"
+            python "$script"
+          done | tee VERIFICACION_V110.txt
+      - name: Actualizar presentación y guardar binarios verificados
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('README.md')
+          t=p.read_text()
+          t=t.replace('· V1.0.1\n','· V1.1\n',1).replace('proyecto/TARRACO_128_V101.tap','proyecto/TARRACO_128_V110.tap').replace('29a5610d191d0888e870406d2bd96b778684fb902d2b7373b6e4b1624c72a66b','e263e32db53ace1355cdee960d0d2f845ce29323553d900483d8fb1db7d221d9')
+          t=t.replace('La V1.0.1 es la edición oficial vigente: contornos negros reforzados sin perder píxeles blancos y zona vulnerable central de 6 × 6 en SOL-INVICTUS.','La V1.1 es la edición oficial vigente: colisiones corregidas (TITAN, disparos múltiples y núcleo), confirmación visual y sonora del daño, contraste reforzado y zona vulnerable central de 6 × 6 del SOL-INVICTUS.')
+          t=t.replace('[Instrucciones de compilación](proyecto/README.md#construcción) · [Manifiesto SHA-256](proyecto/SHA256SUMS.txt)','[Instrucciones de compilación](proyecto/README.md#compilación) · [SHA-256 V1.1](proyecto/SHA256_V110.txt)')
+          p.write_text(t)
+          p=Path('proyecto/README.md')
+          p.write_text('# TARRACO V1.1 — Impactos\n\n## Compilación\n\n`python new_enemies.py && python build.py && python make_tap.py` (Pillow, NumPy, SciPy).\n\nPruebas: `python test128.py`, `python test_boss076.py`, `python test_arcade.py`, `python test_contraste101.py`, `python test_impacts110.py`.\n\nTAP vigente: TARRACO_128_V110.tap. Las anteriores Releases conservan sus binarios y documentación.\n')
+          PY
+          cd proyecto
+          sha256sum TARRACO_128_V110.tap > SHA256_V110.txt
+          cd ..
+          git add README.md proyecto/README.md proyecto/audio_ay.py proyecto/build.py proyecto/extra_code.py proyecto/game_code.py proyecto/make_tap.py proyecto/test128.py proyecto/test_arcade.py proyecto/test_cpu.py proyecto/test_impacts110.py proyecto/fixed.bin proyecto/symbols.json proyecto/TARRACO_128_V110.sna proyecto/TARRACO_128_V110.tap proyecto/SHA256_V110.txt proyecto/VERIFICACION_V110.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'TARRACO V1.1: fuentes y TAP aprobados, verificados sin cambios'
+          git push origin HEAD:release/v1.1
+      - name: Publicar Release oficial
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.1 proyecto/TARRACO_128_V110.tap proyecto/SHA256_V110.txt proyecto/VERIFICACION_V110.txt --target "$(git rev-parse HEAD)" --title 'TARRACO V1.1 — IMPACTOS' --notes 'Edición definitiva aprobada por el autor. TITAN: colisión 24 × 24; impactos visibles y audibles; trayectorias reales en el núcleo; hitpoint central de SOL intacto. Agradecimientos al tester anónimo. Sin cambios adicionales respecto al TAP aprobado. Las versiones anteriores se conservan.' --latest
+      - name: Integrar en main sin alterar protecciones
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git push origin HEAD:main; then
+            gh pr create --base main --head release/v1.1 --title 'TARRACO V1.1 — IMPACTOS' --body 'Release aprobada y TAP verificado. Integración sin modificar las protecciones de main.' || echo 'La Release está publicada; integración de main pendiente.'
+          fi
